@@ -1,569 +1,1608 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en" class="scroll-smooth">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Noor Hasan — Founder, Booeb.com</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --black: #0a0908;
-    --black-soft: #121110;
-    --panel: #161412;
-    --line: rgba(212,175,55,0.18);
-    --gold: #d4af37;
-    --gold-bright: #f0d978;
-    --gold-dim: #8a7227;
-    --cream: #f4ead8;
-    --grey: #9b948a;
-    --grey-dim: #6b655c;
-  }
-
-  *{margin:0;padding:0;box-sizing:border-box;}
-
-  html{scroll-behavior:smooth;}
-
-  body{
-    background:var(--black);
-    color:var(--cream);
-    font-family:'Manrope', 'Noto Serif Bengali', sans-serif;
-    overflow-x:hidden;
-    position:relative;
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
-  }
-
-  ::selection{background:var(--gold); color:var(--black);}
-
-  a{color:inherit; text-decoration:none;}
-
-  h1,h2,h3,h4{font-family:'Cormorant Garamond','Noto Serif Bengali',serif; font-weight:600; letter-spacing:0.01em;}
-
-  .bn{font-family:'Noto Serif Bengali','Cormorant Garamond',serif;}
-
-  /* texture */
-  body::before{
-    content:"";
-    position:fixed; inset:0;
-    background-image:
-      radial-gradient(circle at 18% 22%, rgba(212,175,55,0.07), transparent 40%),
-      radial-gradient(circle at 82% 78%, rgba(212,175,55,0.05), transparent 45%);
-    pointer-events:none;
-    z-index:0;
-  }
-
-  .noise{
-    position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0.035; mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  .wrap{max-width:1180px; margin:0 auto; padding:0 32px; position:relative; z-index:2;}
-
-  /* ===== NAV ===== */
-  nav{
-    position:fixed; top:0; left:0; right:0; z-index:50;
-    padding:22px 0;
-    backdrop-filter:blur(14px);
-    background:linear-gradient(to bottom, rgba(10,9,8,0.85), rgba(10,9,8,0));
-    transition:padding .3s ease, background .3s ease;
-  }
-  nav .wrap{display:flex; justify-content:space-between; align-items:center;}
-  .brand{display:flex; align-items:center; gap:10px; font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:700; color:var(--gold-bright); letter-spacing:0.02em;}
-  .brand-mark{width:30px; height:30px; border:1px solid var(--gold); border-radius:2px; display:flex; align-items:center; justify-content:center; font-size:0.85rem; transform:rotate(45deg); color:var(--gold);}
-  .brand-mark span{transform:rotate(-45deg);}
-  .nav-links{display:flex; gap:36px; font-size:0.84rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--grey);}
-  .nav-links a{position:relative; padding-bottom:4px; transition:color .25s ease;}
-  .nav-links a::after{content:""; position:absolute; left:0; bottom:0; width:0; height:1px; background:var(--gold); transition:width .3s ease;}
-  .nav-links a:hover{color:var(--cream);}
-  .nav-links a:hover::after{width:100%;}
-  .nav-cta{border:1px solid var(--gold-dim); padding:9px 22px; font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold-bright); border-radius:2px; transition:all .3s ease;}
-  .nav-cta:hover{background:var(--gold); color:var(--black); border-color:var(--gold);}
-  @media (max-width:880px){ .nav-links{display:none;} }
-
-  /* ===== HERO ===== */
-  .hero{
-    min-height:100vh;
-    display:flex; align-items:center;
-    position:relative;
-    padding-top:120px; padding-bottom:80px;
-  }
-  .hero .wrap{display:grid; grid-template-columns:1.05fr 0.95fr; gap:50px; align-items:center;}
-  @media (max-width:980px){ .hero .wrap{grid-template-columns:1fr;} }
-
-  .eyebrow{
-    display:flex; align-items:center; gap:14px;
-    font-size:0.78rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold);
-    margin-bottom:26px;
-    opacity:0; animation:riseIn .9s ease forwards; animation-delay:.1s;
-  }
-  .eyebrow .dash{width:36px; height:1px; background:var(--gold-dim);}
-
-  .hero h1{
-    font-size:clamp(2.6rem, 5vw, 4.4rem);
-    line-height:1.08;
-    color:var(--cream);
-    margin-bottom:24px;
-    opacity:0; animation:riseIn .9s ease forwards; animation-delay:.25s;
-  }
-  .hero h1 em{font-style:normal; color:var(--gold-bright);}
-
-  .hero .lede{
-    font-size:1.05rem; line-height:1.85; color:var(--grey);
-    max-width:480px; margin-bottom:38px;
-    opacity:0; animation:riseIn .9s ease forwards; animation-delay:.4s;
-  }
-
-  .hero-cta{display:flex; gap:18px; align-items:center; opacity:0; animation:riseIn .9s ease forwards; animation-delay:.55s;}
-  .btn-primary{
-    background:var(--gold); color:var(--black); padding:15px 32px;
-    font-size:0.85rem; letter-spacing:0.06em; text-transform:uppercase; font-weight:700;
-    border-radius:2px; transition:transform .3s ease, box-shadow .3s ease;
-    box-shadow:0 0 0 0 rgba(212,175,55,0.4);
-  }
-  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 10px 30px -8px rgba(212,175,55,0.5);}
-  .btn-ghost{
-    color:var(--cream); padding:15px 8px; font-size:0.85rem; letter-spacing:0.04em;
-    border-bottom:1px solid var(--gold-dim); transition:border-color .3s ease, color .3s ease;
-  }
-  .btn-ghost:hover{border-color:var(--gold-bright); color:var(--gold-bright);}
-
-  @keyframes riseIn{ from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);} }
-
-  /* signature orbit */
-  .orbit-stage{
-    position:relative; height:480px; display:flex; align-items:center; justify-content:center;
-    opacity:0; animation:riseIn 1.1s ease forwards; animation-delay:.5s;
-  }
-  .orbit-core{
-    width:148px; height:148px; border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #2a2418, #0c0b0a 70%);
-    border:1px solid var(--line);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    box-shadow:0 0 60px -10px rgba(212,175,55,0.25), inset 0 0 30px rgba(212,175,55,0.08);
-    z-index:5; position:relative;
-  }
-  .orbit-core .num{font-family:'Cormorant Garamond',serif; font-size:1.9rem; color:var(--gold-bright); font-weight:700;}
-  .orbit-core .lbl{font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--grey); margin-top:4px; text-align:center;}
-
-  .ring{position:absolute; border:1px solid var(--line); border-radius:50%; top:50%; left:50%;}
-  .ring--1{width:260px; height:260px; margin:-130px 0 0 -130px; animation:spin 38s linear infinite;}
-  .ring--2{width:380px; height:380px; margin:-190px 0 0 -190px; border-color:rgba(212,175,55,0.1); animation:spin 56s linear infinite reverse;}
-
-  .chip{
-    position:absolute; display:flex; align-items:center; gap:8px;
-    background:rgba(22,20,18,0.9); border:1px solid var(--line); border-radius:30px;
-    padding:8px 16px 8px 10px; font-size:0.74rem; color:var(--cream); white-space:nowrap;
-    backdrop-filter:blur(6px);
-  }
-  .chip .dot{width:7px; height:7px; border-radius:50%; background:var(--gold);}
-  .chip--1{top:6%; left:2%; animation:float1 7s ease-in-out infinite;}
-  .chip--2{top:18%; right:-2%; animation:float2 8s ease-in-out infinite;}
-  .chip--3{bottom:14%; left:-4%; animation:float1 9s ease-in-out infinite reverse;}
-  .chip--4{bottom:4%; right:6%; animation:float2 6.5s ease-in-out infinite reverse;}
-
-  @keyframes spin{ to{transform:rotate(360deg);} }
-  @keyframes float1{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
-  @keyframes float2{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(10px);} }
-
-  @media (max-width:980px){
-    .orbit-stage{height:380px; margin-top:30px;}
-    .ring--2{display:none;}
-    .chip{font-size:0.68rem;}
-  }
-  @media (max-width:560px){
-    .chip--1{left:0;} .chip--2{right:-8px;} .chip--3{left:-8px;} .chip--4{right:0;}
-  }
-
-  /* scroll cue */
-  .scroll-cue{
-    position:absolute; bottom:34px; left:50%; transform:translateX(-50%);
-    display:flex; flex-direction:column; align-items:center; gap:8px;
-    font-size:0.68rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--grey-dim);
-  }
-  .scroll-cue .line{width:1px; height:36px; background:linear-gradient(to bottom, var(--gold), transparent); animation:pulseLine 2.2s ease-in-out infinite;}
-  @keyframes pulseLine{ 0%,100%{opacity:.3;} 50%{opacity:1;} }
-
-  /* ===== SECTION SHELL ===== */
-  section{padding:120px 0; position:relative;}
-  .section-head{margin-bottom:64px; max-width:640px;}
-  .section-eyebrow{font-size:0.78rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); margin-bottom:16px; display:flex; align-items:center; gap:14px;}
-  .section-eyebrow .dash{width:36px; height:1px; background:var(--gold-dim);}
-  .section-head h2{font-size:clamp(1.9rem, 3.2vw, 2.7rem); color:var(--cream); line-height:1.2;}
-  .section-head p{color:var(--grey); font-size:1rem; line-height:1.8; margin-top:18px;}
-
-  .divider{height:1px; background:linear-gradient(to right, transparent, var(--line), transparent); width:100%;}
-
-  /* ===== ABOUT ===== */
-  .about-grid{display:grid; grid-template-columns:0.85fr 1.15fr; gap:70px; align-items:start;}
-  @media (max-width:900px){ .about-grid{grid-template-columns:1fr; gap:40px;} }
-
-  .portrait-frame{
-    position:relative; aspect-ratio:4/5; border:1px solid var(--line); border-radius:2px;
-    background:linear-gradient(160deg, #1c1814, #0c0b0a 65%);
-    display:flex; align-items:center; justify-content:center; overflow:hidden;
-  }
-  .portrait-frame .initials{font-family:'Cormorant Garamond',serif; font-size:5.5rem; color:var(--gold); opacity:0.5; font-weight:600;}
-  .portrait-img{
-    position:relative; z-index:1;
-    width:100%; height:100%; object-fit:cover; object-position:center 20%;
-    filter:saturate(0.92) contrast(1.05) brightness(0.98);
-    transition:filter .5s ease, transform .6s ease;
-  }
-  .portrait-frame:hover .portrait-img{filter:saturate(1.05) contrast(1.08) brightness(1.02); transform:scale(1.02);}
-  .portrait-frame::after{
-    content:""; position:absolute; inset:0; pointer-events:none; z-index:2;
-    background:linear-gradient(180deg, rgba(10,9,8,0) 55%, rgba(10,9,8,0.55) 100%), linear-gradient(0deg, rgba(212,175,55,0.08), rgba(212,175,55,0.08));
-    mix-blend-mode:multiply;
-  }
-  .portrait-frame::before{
-    content:""; position:absolute; inset:14px; border:1px solid rgba(212,175,55,0.25); pointer-events:none; z-index:3;
-  }
-  .portrait-caption{display:flex; justify-content:space-between; margin-top:18px; font-size:0.74rem; letter-spacing:0.06em; color:var(--grey-dim); text-transform:uppercase;}
-
-  .about-copy p{font-size:1.02rem; line-height:1.95; color:var(--grey); margin-bottom:22px;}
-  .about-copy p strong{color:var(--cream); font-weight:600;}
-  .about-copy p:first-of-type{font-size:1.18rem; color:var(--cream); font-family:'Noto Serif Bengali','Cormorant Garamond',serif;}
-
-  .pull-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-top:46px; border:1px solid var(--line); border-radius:2px; overflow:hidden;}
-  .pull-stats div{padding:26px 20px; background:var(--panel);}
-  .pull-stats .n{font-family:'Cormorant Garamond',serif; font-size:1.9rem; color:var(--gold-bright); display:block;}
-  .pull-stats .l{font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--grey-dim); margin-top:6px; display:block;}
-  @media (max-width:560px){ .pull-stats{grid-template-columns:1fr;} }
-
-  /* ===== CATEGORY SHOWCASE ===== */
-  .cat-rail{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; border:1px solid var(--line); border-radius:2px; overflow:hidden;}
-  @media (max-width:900px){ .cat-rail{grid-template-columns:repeat(2,1fr);} }
-  @media (max-width:540px){ .cat-rail{grid-template-columns:1fr;} }
-  .cat-cell{
-    background:var(--panel); padding:38px 26px; position:relative; overflow:hidden;
-    transition:background .35s ease;
-  }
-  .cat-cell:hover{background:#1b1814;}
-  .cat-cell .ico{font-size:1.5rem; color:var(--gold); display:block; margin-bottom:18px;}
-  .cat-cell h4{font-size:1.08rem; color:var(--cream); margin-bottom:8px; font-weight:600;}
-  .cat-cell p{font-size:0.84rem; color:var(--grey-dim); line-height:1.6;}
-  .cat-cell::after{
-    content:""; position:absolute; left:0; bottom:0; width:0; height:2px; background:var(--gold);
-    transition:width .4s ease;
-  }
-  .cat-cell:hover::after{width:100%;}
-
-  /* ===== PLATFORM / FEATURES ===== */
-  .feature-list{display:grid; grid-template-columns:repeat(2,1fr); gap:0;}
-  @media (max-width:820px){ .feature-list{grid-template-columns:1fr;} }
-  .feature-row{
-    display:flex; gap:24px; padding:34px 0; border-bottom:1px solid var(--line);
-  }
-  .feature-list .feature-row:nth-child(odd){padding-right:36px;}
-  .feature-list .feature-row:nth-child(even){padding-left:36px; border-left:1px solid var(--line);}
-  @media (max-width:820px){
-    .feature-list .feature-row:nth-child(even){padding-left:0; border-left:none;}
-    .feature-list .feature-row{padding-right:0 !important;}
-  }
-  .feature-mark{font-family:'Cormorant Garamond',serif; font-size:1.3rem; color:var(--gold-dim); min-width:34px;}
-  .feature-row h4{font-size:1.1rem; color:var(--cream); margin-bottom:8px;}
-  .feature-row p{font-size:0.9rem; color:var(--grey); line-height:1.75;}
-
-  /* ===== TIMELINE / JOURNEY ===== */
-  .journey{position:relative; padding-left:36px;}
-  .journey::before{content:""; position:absolute; left:0; top:6px; bottom:6px; width:1px; background:linear-gradient(to bottom, var(--gold), var(--line));}
-  .jrow{position:relative; padding-bottom:52px;}
-  .jrow:last-child{padding-bottom:0;}
-  .jrow::before{content:""; position:absolute; left:-41px; top:4px; width:9px; height:9px; border-radius:50%; background:var(--gold); box-shadow:0 0 0 4px var(--black), 0 0 0 5px var(--line);}
-  .jrow .year{font-size:0.78rem; letter-spacing:0.1em; color:var(--gold); text-transform:uppercase; margin-bottom:8px; display:block;}
-  .jrow h4{font-size:1.15rem; color:var(--cream); margin-bottom:8px;}
-  .jrow p{font-size:0.92rem; color:var(--grey); line-height:1.8; max-width:560px;}
-
-  /* ===== TESTIMONIAL / QUOTE ===== */
-  .quote-block{
-    text-align:center; max-width:780px; margin:0 auto; position:relative;
-  }
-  .quote-block .mark{font-family:'Cormorant Garamond',serif; font-size:4rem; color:var(--gold-dim); line-height:1; display:block; margin-bottom:10px;}
-  .quote-block p{font-family:'Cormorant Garamond','Noto Serif Bengali',serif; font-size:clamp(1.3rem,2.4vw,1.7rem); line-height:1.6; color:var(--cream); font-weight:500;}
-  .quote-attr{margin-top:30px; font-size:0.82rem; letter-spacing:0.06em; color:var(--grey-dim); text-transform:uppercase;}
-
-  /* ===== CONTACT ===== */
-  .contact-panel{
-    border:1px solid var(--line); border-radius:3px; padding:64px 60px;
-    background:linear-gradient(150deg, rgba(212,175,55,0.05), transparent 60%), var(--panel);
-    display:grid; grid-template-columns:1.1fr 0.9fr; gap:50px; align-items:center;
-  }
-  @media (max-width:880px){ .contact-panel{grid-template-columns:1fr; padding:46px 30px;} }
-  .contact-panel h2{font-size:clamp(1.8rem,3vw,2.5rem); color:var(--cream); margin-bottom:18px;}
-  .contact-panel p{color:var(--grey); line-height:1.85; margin-bottom:0;}
-  .contact-links{display:flex; flex-direction:column; gap:0;}
-  .contact-links a{
-    display:flex; justify-content:space-between; align-items:center;
-    padding:18px 0; border-bottom:1px solid var(--line); font-size:0.98rem; color:var(--cream);
-    transition:color .3s ease, padding-left .3s ease;
-  }
-  .contact-links a:first-child{padding-top:0;}
-  .contact-links a span.label{font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--grey-dim);}
-  .contact-links a:hover{color:var(--gold-bright); padding-left:6px;}
-  .contact-links a .arrow{color:var(--gold); transition:transform .3s ease;}
-  .contact-links a:hover .arrow{transform:translateX(4px);}
-
-  /* ===== FOOTER ===== */
-  footer{padding:46px 0; border-top:1px solid var(--line);}
-  footer .wrap{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;}
-  footer .f-brand{font-family:'Cormorant Garamond',serif; color:var(--gold); font-size:1.05rem;}
-  footer .f-meta{font-size:0.78rem; color:var(--grey-dim); display:flex; gap:28px;}
-  footer .f-meta a:hover{color:var(--gold);}
-
-  /* reveal-on-scroll */
-  .reveal{opacity:0; transform:translateY(24px); transition:opacity .8s ease, transform .8s ease;}
-  .reveal.is-visible{opacity:1; transform:translateY(0);}
-
-  /* focus visibility for accessibility */
-  a:focus-visible, button:focus-visible{outline:2px solid var(--gold-bright); outline-offset:3px;}
-</style>
-</head>
-<body>
-
-<div class="noise"></div>
-
-<nav>
-  <div class="wrap">
-    <div class="brand"><span class="brand-mark"><span>B</span></span> Booeb.com</div>
-    <div class="nav-links">
-      <a href="#about">পরিচিতি</a>
-      <a href="#platform">প্ল্যাটফর্ম</a>
-      <a href="#categories">ক্যাটাগরি</a>
-      <a href="#journey">যাত্রা</a>
-      <a href="#contact">যোগাযোগ</a>
-    </div>
-    <a href="#contact" class="nav-cta">যোগাযোগ করুন</a>
-  </div>
-</nav>
-
-<header class="hero">
-  <div class="wrap">
-    <div>
-      <div class="eyebrow"><span class="dash"></span> প্রতিষ্ঠাতা ও সিইও, Booeb.com</div>
-      <h1>নূর হাসান<br><em>সবকিছুর জন্য একটি বাজার</em> গড়ে তুলছেন</h1>
-      <p class="lede">ফ্যাশন থেকে ইলেকট্রনিক্স, কসমেটিক্স থেকে দৈনন্দিন প্রয়োজনীয় পণ্য — Booeb.com একটি সর্বজনীন ই-কমার্স প্ল্যাটফর্ম, যেখানে লক্ষাধিক ক্রেতা ও বিক্রেতা একই ছাদের নিচে মিলিত হন।</p>
-      <div class="hero-cta">
-        <a href="#platform" class="btn-primary">প্ল্যাটফর্ম দেখুন</a>
-        <a href="#contact" class="btn-ghost">যোগাযোগ করুন</a>
-      </div>
-    </div>
-<div class="orbit-stage" aria-hidden="true">
-      <div class="ring ring--2"></div>
-      <div class="ring ring--1"></div>
-      <div class="orbit-core">
-        <span class="num">৫০+</span>
-        <span class="lbl">প্রোডাক্ট<br>ক্যাটাগরি</span>
-      </div>
-      <div class="chip chip--1"><span class="dot"></span> ফ্যাশন</div>
-      <div class="chip chip--2"><span class="dot"></span> ইলেকট্রনিক্স</div>
-      <div class="chip chip--3"><span class="dot"></span> কসমেটিক্স</div>
-      <div class="chip chip--4"><span class="dot"></span> হোম &amp; লিভিং</div>
-    </div>
-  </div>
-
-  <div class="scroll-cue"><span>স্ক্রল করুন</span><span class="line"></span></div>
-</header>
-
-<main>
-
-  <section id="about">
-    <div class="wrap">
-      <div class="about-grid">
-        <div class="reveal">
-          <div class="portrait-frame">
-            <img src="assets/noor-hasan.jpg" alt="নূর হাসান, প্রতিষ্ঠাতা ও সিইও, Booeb.com" class="portrait-img">
-          </div>
-          <div class="portrait-caption">
-            <span>নূর হাসান</span>
-            <span>প্রতিষ্ঠাতা, Booeb.com</span>
-          </div>
-        </div>
-
-        <div class="about-copy reveal">
-          <div class="section-eyebrow"><span class="dash"></span> পরিচিতি</div>
-          <p>একটি মার্কেটপ্লেস তৈরি করা মানে শুধু পণ্য বিক্রি নয় — এটি একটি বিশ্বাসের ব্যবস্থা গড়ে তোলা।</p>
-          <p>নূর হাসান <strong>Booeb.com</strong> প্রতিষ্ঠা করেছেন এমন একটি লক্ষ্য নিয়ে, যেখানে বাংলাদেশের ক্রেতারা অ্যামাজন বা দারাজের মতো বিশ্বমানের অভিজ্ঞতা দেশীয় প্রেক্ষাপটে পাবেন। ফ্যাশন, ইলেকট্রনিক্স, কসমেটিক্স থেকে শুরু করে দৈনন্দিন প্রয়োজনীয় প্রতিটি পণ্য একটি প্ল্যাটফর্মের মধ্যে নিয়ে আসাই তাঁর মূল দর্শন।</p>
-          <p>প্রযুক্তি, লজিস্টিক্স এবং বিক্রেতা-বান্ধব নীতির সমন্বয়ে তিনি এমন একটি ইকোসিস্টেম তৈরি করছেন যেখানে ছোট ব্যবসায়ী থেকে বড় ব্র্যান্ড — সবাই সমান সুযোগ পান।</p>
-
-          <div class="pull-stats">
-            <div><span class="n">৫০+</span><span class="l">ক্যাটাগরি</span></div>
-            <div><span class="n">১০০%</span><span class="l">দেশীয় উদ্যোগ</span></div>
-            <div><span class="n">২৪/৭</span><span class="l">কাস্টমার সাপোর্ট</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap"><div class="divider"></div></div>
-
-  <section id="categories">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div class="section-eyebrow"><span class="dash"></span> ক্যাটাগরি</div>
-        <h2>একটি প্ল্যাটফর্ম, প্রতিটি প্রয়োজন</h2>
-        <p>Booeb.com-এ ক্রেতারা একটি সিঙ্গেল প্ল্যাটফর্ম থেকেই সব ধরনের পণ্য খুঁজে পান — ঠিক যেভাবে বিশ্বের বড় বড় মার্কেটপ্লেসগুলো কাজ করে।</p>
-      </div>
-
-      <div class="cat-rail reveal">
-        <div class="cat-cell">
-          <span class="ico">◆</span>
-          <h4>ফ্যাশন &amp; লাইফস্টাইল</h4>
-          <p>পোশাক, জুতা, ব্যাগ ও অনুষঙ্গের বিশাল সংগ্রহ।</p>
-        </div>
-        <div class="cat-cell">
-          <span class="ico">◆</span>
-          <h4>ইলেকট্রনিক্স</h4>
-          <p>মোবাইল, গ্যাজেট, ও ঘরের ইলেকট্রনিক সামগ্রী।</p>
-        </div>
-        <div class="cat-cell">
-          <span class="ico">◆</span>
-          <h4>কসমেটিক্স &amp; বিউটি</h4>
-          <p>স্কিনকেয়ার, মেকআপ ও পার্সোনাল কেয়ার পণ্য।</p>
-        </div>
-        <div class="cat-cell">
-          <span class="ico">◆</span>
-          <h4>হোম &amp; লিভিং</h4>
-          <p>আসবাবপত্র, গৃহসজ্জা ও দৈনন্দিন প্রয়োজনীয় পণ্য।</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap"><div class="divider"></div></div>
-
-  <section id="platform">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div class="section-eyebrow"><span class="dash"></span> প্ল্যাটফর্ম</div>
-        <h2>যে নীতির ওপর Booeb.com দাঁড়িয়ে</h2>
-        <p>একটি বিশ্বমানের মার্কেটপ্লেস গড়তে যে স্তম্ভগুলো অপরিহার্য, তার ওপরই গড়ে উঠেছে এই প্ল্যাটফর্ম।</p>
-      </div>
-
-      <div class="feature-list reveal">
-        <div class="feature-row">
-          <span class="feature-mark">I</span>
-          <div><h4>সর্বজনীন ক্যাটালগ</h4><p>একই প্ল্যাটফর্মে অসংখ্য ক্যাটাগরির পণ্য — ক্রেতাকে বিভিন্ন সাইটে যাওয়ার প্রয়োজন নেই।</p></div>
-        </div>
-        <div class="feature-row">
-          <span class="feature-mark">II</span>
-          <div><h4>বিক্রেতা-বান্ধব ইকোসিস্টেম</h4><p>ছোট উদ্যোক্তা থেকে বড় ব্র্যান্ড — সবার জন্য সহজ অনবোর্ডিং ও ন্যায্য সুযোগ।</p></div>
-        </div>
-        <div class="feature-row">
-          <span class="feature-mark">III</span>
-          <div><h4>নিরাপদ লেনদেন</h4><p>ক্রেতা ও বিক্রেতা দুই পক্ষের জন্যই নিরাপদ পেমেন্ট ও অর্ডার সুরক্ষা ব্যবস্থা।</p></div>
-        </div>
-        <div class="feature-row">
-          <span class="feature-mark">IV</span>
-          <div><h4>দ্রুত ডেলিভারি নেটওয়ার্ক</h4><p>দেশের প্রতিটি অঞ্চলে পণ্য পৌঁছে দেওয়ার লক্ষ্যে গড়ে তোলা লজিস্টিক্স অংশীদারিত্ব।</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap"><div class="divider"></div></div>
-
-  <section id="journey">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div class="section-eyebrow"><span class="dash"></span> যাত্রা</div>
-        <h2>একটি ধারণা থেকে প্ল্যাটফর্মে রূপান্তর</h2>
-      </div>
-
-      <div class="journey reveal">
-        <div class="jrow">
-          <span class="year">শুরুর ভাবনা</span>
-          <h4>একটি শূন্যতা চিহ্নিত করা</h4>
-          <p>দেশের ক্রেতাদের জন্য বিভিন্ন ধরনের পণ্য খোঁজার ক্ষেত্রে যে বিক্ষিপ্ততা ছিল, তা সমাধানের তাড়না থেকেই Booeb.com-এর ধারণার জন্ম।</p>
-        </div>
-        <div class="jrow">
-          <span class="year">ভিত্তি স্থাপন</span>
-          <h4>প্ল্যাটফর্মের কাঠামো গঠন</h4>
-          <p>প্রযুক্তি, বিক্রেতা নেটওয়ার্ক এবং লজিস্টিক্স — তিনটি স্তম্ভকে একসাথে সাজিয়ে প্ল্যাটফর্মের ভিত্তি তৈরি করা হয়।</p>
-        </div>
-        <div class="jrow">
-          <span class="year">সম্প্রসারণ</span>
-          <h4>একাধিক ক্যাটাগরিতে বিস্তার</h4>
-          <p>ফ্যাশন থেকে শুরু করে ধীরে ধীরে ইলেকট্রনিক্স, কসমেটিক্স ও আরও অনেক ক্যাটাগরি যুক্ত করে প্ল্যাটফর্মকে সর্বজনীন করে তোলা।</p>
-        </div>
-        <div class="jrow">
-          <span class="year">বর্তমান লক্ষ্য</span>
-          <h4>দেশের শীর্ষ মার্কেটপ্লেস হয়ে ওঠা</h4>
-          <p>প্রতিটি ক্রেতার প্রথম পছন্দ হয়ে ওঠার লক্ষ্যে নূর হাসানের নেতৃত্বে Booeb.com আজও এগিয়ে চলছে।</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap"><div class="divider"></div></div>
-
-  <section>
-    <div class="wrap">
-      <div class="quote-block reveal">
-        <span class="mark">"</span>
-        <p>আমরা পণ্য বিক্রি করি না — আমরা মানুষকে তার প্রয়োজনীয় সবকিছুর কাছে সহজ পথে পৌঁছে দিই।</p>
-        <div class="quote-attr">— নূর হাসান, প্রতিষ্ঠাতা ও সিইও</div>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="wrap">
-      <div class="contact-panel reveal">
-        <div>
-          <h2>কথা বলতে চান?</h2>
-          <p>ব্যবসায়িক পার্টনারশিপ, বিক্রেতা নিবন্ধন, বা সাধারণ যোগাযোগের জন্য নিচের কোনো মাধ্যমে যুক্ত হতে পারেন।</p>
-        </div>
-        <div class="contact-links">
-          <a href="mailto:contact@booeb.com"><span><span class="label">ইমেইল</span><br>contact@booeb.com</span><span class="arrow">→</span></a>
-          <a href="https://booeb.com" target="_blank" rel="noopener"><span><span class="label">ওয়েবসাইট</span><br>booeb.com</span><span class="arrow">→</span></a>
-          <a href="#"><span><span class="label">লিংকডইন</span><br>Noor Hasan</span><span class="arrow">→</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  <div class="wrap">
-    <div class="f-brand">Booeb.com</div>
-    <div class="f-meta">
-      <span>© ২০২৬ Booeb.com — সর্বস্বত্ব সংরক্ষিত</span>
-      <a href="#about">About</a>
-    </div>
-  </div>
-</footer>
-
-<script>
-  // Reveal on scroll
-  const revealEls = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if(entry.isIntersecting){
-        entry.target.classList.add('is-visible');
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
-  revealEls.forEach(el => io.observe(el));
-
-  // Nav background intensify on scroll
-  const nav = document.querySelector('nav');
-  window.addEventListener('scroll', () => {
-    if(window.scrollY > 40){
-      nav.style.background = 'linear-gradient(to bottom, rgba(10,9,8,0.97), rgba(10,9,8,0.85))';
-      nav.style.borderBottom = '1px solid rgba(212,175,55,0.12)';
-    } else {
-      nav.style.background = 'linear-gradient(to bottom, rgba(10,9,8,0.85), rgba(10,9,8,0))';
-      nav.style.borderBottom = 'none';
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechVerse — Discover. Shop. Upgrade. (Bangladesh)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: clip;
+      max-width: 100%;
     }
-  });
-</script>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-slate-900">
+  <!-- Clean Reference-Style Navigation Header -->
+  <header class="relative sm:sticky sm:top-0 z-40 bg-white border-b border-slate-200 w-full max-w-full">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo + Inline Nav Links -->
+      <div class="flex items-center gap-6">
+        <a href="#top" onclick="resetAllFilters()" class="flex items-center gap-2 shrink-0 group">
+          <div class="w-8 h-8 rounded-lg bg-[#c8102e] text-white flex items-center justify-center font-extrabold text-base shadow-2xs">
+            T
+          </div>
+          <div>
+            <div class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-950 leading-none">
+              Tech<span class="text-[#c8102e]">Verse</span>
+            </div>
+            <div class="text-[9px] font-bold tracking-widest uppercase text-slate-400 mt-0.5">
+              BANGLADESH STORE
+            </div>
+          </div>
+        </a>
 
+        <nav class="hidden lg:flex items-center gap-5 text-xs font-bold text-slate-700">
+          <button type="button" onclick="resetAllFilters()" class="text-[#c8102e] border-b-2 border-[#c8102e] pb-0.5">Home</button>
+          <button type="button" onclick="resetAllFilters(); scrollToSection('products-section');" class="hover:text-[#c8102e] transition">Shop</button>
+          <button type="button" onclick="resetAllFilters(); scrollToSection('categories-section');" class="hover:text-[#c8102e] transition">Categories</button>
+          <button type="button" onclick="filterByCategory('বই')" class="hover:text-[#c8102e] transition">বই</button>
+          <button type="button" onclick="filterByCategory('Electronics')" class="hover:text-[#c8102e] transition">Electronics</button>
+          <button type="button" onclick="openTrackOrderModal()" class="hover:text-[#c8102e] transition">Support</button>
+        </nav>
+      </div>
+
+      <!-- Search Pill Input -->
+      <div class="order-3 md:order-2 w-full md:w-72 lg:w-80">
+        <div class="relative flex items-center">
+          <span class="absolute left-3.5 text-slate-400 text-xs pointer-events-none">🔍</span>
+          <input
+            id="search-input"
+            type="text"
+            oninput="handleSearchInput(this.value)"
+            placeholder="Search for products, books..."
+            class="w-full pl-9 pr-4 py-2 text-xs rounded-full border border-slate-200 bg-slate-100/80 focus:bg-white focus:border-[#c8102e] focus:outline-none transition"
+          />
+        </div>
+      </div>
+
+      <!-- Right Icons (Wishlist, Account, Cart) -->
+      <div class="order-2 md:order-3 flex items-center gap-2 sm:gap-3">
+        <button type="button" onclick="toggleWishlistFilter()" title="Wishlist" class="relative p-2 rounded-full hover:bg-slate-100 text-slate-800 hover:text-[#c8102e] transition">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="wishlist-badge" class="hidden absolute -top-0.5 -right-0.5 px-1.5 py-0.2 rounded-full bg-[#c8102e] text-white text-[9px] font-extrabold">0</span>
+        </button>
+
+        <button type="button" onclick="openAuthModal()" id="auth-nav-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-slate-100 text-xs font-bold text-slate-800 hover:text-[#c8102e] transition">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="hidden sm:inline">Account</span>
+        </button>
+
+        <button type="button" onclick="openCartModal()" class="relative inline-flex items-center gap-1.5 p-2 rounded-full hover:bg-slate-100 text-slate-900 hover:text-[#c8102e] transition">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span id="cart-badge" class="absolute -top-0.5 -right-0.5 px-1.5 py-0.2 rounded-full bg-[#c8102e] text-white text-[10px] font-extrabold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Category Strip -->
+    <div class="lg:hidden border-t border-slate-100 bg-white w-full">
+      <div class="max-w-7xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x text-xs">
+        <button type="button" onclick="resetAllFilters()" class="px-3 py-1 rounded-full bg-[#c8102e] text-white font-bold shrink-0">Home</button>
+        <button type="button" onclick="filterByCategory('বই')" class="px-3 py-1 rounded-full border border-slate-200 text-slate-800 font-semibold shrink-0">বই</button>
+        <button type="button" onclick="filterByCategory('Electronics')" class="px-3 py-1 rounded-full border border-slate-200 text-slate-800 font-semibold shrink-0">Electronics</button>
+        <button type="button" onclick="filterByCategory('সিরাতে রাসুল ﷺ')" class="px-3 py-1 rounded-full border border-slate-200 text-slate-800 font-semibold shrink-0">সিরাতে রাসুল ﷺ</button>
+        <button type="button" onclick="filterByCategory('Power Bank')" class="px-3 py-1 rounded-full border border-slate-200 text-slate-800 font-semibold shrink-0">Power Bank</button>
+        <button type="button" onclick="openTrackOrderModal()" class="px-3 py-1 rounded-full border border-slate-200 text-slate-800 font-semibold shrink-0">Track Order</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="flex-1 w-full">
+    <!-- Home Storefront View -->
+    <div id="home-page-view" class="space-y-8 pb-8">
+      <!-- Full-Width Dark Tech Hero Banner (Reference Style) -->
+      <section id="hero-section" class="relative overflow-hidden bg-gradient-to-r from-[#070a10] via-[#131926] to-[#2b0910] text-white border-b border-slate-900">
+        <div id="hero-slide-content" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12"></div>
+        <div class="pb-4 flex items-center justify-center gap-1.5" id="hero-dots"></div>
+      </section>
+
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 space-y-10">
+        <!-- Shop by Category (Reference Header + 32 Swipeable Cards) -->
+        <section id="categories-section" class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-950">Shop by Category</h2>
+              <p class="text-xs text-slate-500">Swipe left or right across all 32 categories</p>
+            </div>
+            <button type="button" onclick="resetAllFilters()" class="text-xs font-bold text-[#c8102e] hover:underline flex items-center gap-1">
+              <span>View All</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div id="categories-grid-32" class="flex flex-row items-start gap-3 sm:gap-4 overflow-x-auto pb-2 no-scrollbar touch-pan-x select-none"></div>
+        </section>
+
+        <!-- Featured Collections (3-Card Reference Banner Grid) -->
+        <section class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-950">Featured Collections</h2>
+            <button type="button" onclick="resetAllFilters(); scrollToSection('products-section');" class="text-xs font-bold text-[#c8102e] hover:underline flex items-center gap-1">
+              <span>View All</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div onclick="filterByCategory('বই')" class="cursor-pointer rounded-2xl bg-gradient-to-br from-[#0b0f17] via-[#181f2c] to-[#3a0a14] text-white p-6 flex items-center justify-between gap-3 shadow-xs hover:shadow-md transition group">
+              <div class="space-y-2.5">
+                <h3 class="text-lg font-extrabold leading-tight">Curated Bangla<br/>& Islamic Books</h3>
+                <p class="text-xs text-slate-300">Bestsellers, Sirah & academic guides.</p>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-slate-950 text-xs font-extrabold group-hover:bg-[#c8102e] group-hover:text-white transition">
+                  Explore Books <span>→</span>
+                </span>
+              </div>
+              <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-rose-400 shrink-0">
+                <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </div>
+            </div>
+
+            <div onclick="filterByCategory('Sound and Audio System')" class="cursor-pointer rounded-2xl bg-gradient-to-br from-[#121212] via-[#1f1f23] to-[#2e1016] text-white p-6 flex items-center justify-between gap-3 shadow-xs hover:shadow-md transition group">
+              <div class="space-y-2.5">
+                <h3 class="text-lg font-extrabold leading-tight">Sound<br/>Reimagined</h3>
+                <p class="text-xs text-slate-300">Premium audio for a richer you.</p>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-slate-950 text-xs font-extrabold group-hover:bg-[#c8102e] group-hover:text-white transition">
+                  Shop Audio <span>→</span>
+                </span>
+              </div>
+              <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-rose-400 shrink-0">
+                <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+              </div>
+            </div>
+
+            <div onclick="filterByCategory('Wearable Technologies')" class="cursor-pointer rounded-2xl bg-gradient-to-br from-slate-100 via-rose-50/60 to-slate-200 text-slate-950 border border-slate-200 p-6 flex items-center justify-between gap-3 shadow-xs hover:shadow-md transition group">
+              <div class="space-y-2.5">
+                <h3 class="text-lg font-extrabold leading-tight">Live Smarter<br/>Every Day</h3>
+                <p class="text-xs text-slate-600">Smartwatches & connected gadgets.</p>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950 text-white text-xs font-extrabold group-hover:bg-[#c8102e] transition">
+                  Shop Smart Tech <span>→</span>
+                </span>
+              </div>
+              <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#c8102e] shrink-0">
+                <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18v4h6v-4"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2-Column Promo Banners (Reference Style) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div onclick="filterByCategory('Power Bank')" class="cursor-pointer rounded-2xl bg-slate-100 border border-slate-200 p-6 sm:p-7 flex items-center justify-between gap-4 hover:border-[#c8102e] transition">
+              <div class="space-y-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">LIMITED TIME OFFER</span>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-950">
+                  Up to <span class="text-[#c8102e]">40% Off</span>
+                </h3>
+                <p class="text-xs sm:text-sm font-semibold text-slate-700">Top Tech & Power Accessories</p>
+                <span class="inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-full bg-slate-950 text-white text-xs font-bold">
+                  Shop Deals <span>→</span>
+                </span>
+              </div>
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#c8102e] shadow-2xs shrink-0">
+                <svg viewBox="0 0 24 24" class="w-11 h-11" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M10 2v2M14 2v2"/><path d="m13 9-3 4h4l-2 4"/></svg>
+              </div>
+            </div>
+
+            <div onclick="filterByCategory('Electronics')" class="cursor-pointer rounded-2xl bg-gradient-to-r from-[#14070a] via-[#4a0a17] to-[#c8102e] text-white p-6 sm:p-7 flex items-center justify-between gap-4 shadow-xs hover:shadow-md transition">
+              <div class="space-y-2">
+                <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+                  Upgrade<br/>Your Gear
+                </h3>
+                <p class="text-xs sm:text-sm text-rose-100">Gadgets, audio, peripherals and more.</p>
+                <span class="inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-full bg-white text-slate-950 text-xs font-extrabold">
+                  Shop Electronics <span>→</span>
+                </span>
+              </div>
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white shrink-0">
+                <svg viewBox="0 0 24 24" class="w-11 h-11" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M9 16v4M15 16v4"/></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Trending Now / Products Section (Reference Style) -->
+        <section id="products-section" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="products-heading" class="text-lg sm:text-xl font-extrabold text-slate-950">Trending Now</h2>
+              <p id="products-subtext" class="text-xs text-slate-500">Fast delivery across Dhaka & all 64 districts in Bangladesh</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="sort-select" onchange="handleSortChange(this.value)" class="text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-[#c8102e] focus:outline-none">
+                <option value="default">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="rating-desc">Top Rated</option>
+              </select>
+              <button type="button" onclick="resetAllFilters()" class="text-xs font-bold text-[#c8102e] hover:underline px-2">
+                View All →
+              </button>
+            </div>
+          </div>
+
+          <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
+        </section>
+
+        <!-- 4-Column Trust Features Strip (Reference Style) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 py-5 border-y border-slate-200">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-[#c8102e] flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Fast Delivery</div>
+              <div class="text-[11px] text-slate-500">Dhaka ৳70 • Outside ৳120</div>
+            </div>
+          </div>
+
+          <div onclick="openReturnPolicyModal()" class="cursor-pointer flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-[#c8102e] flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900">30-Day Returns</div>
+              <div class="text-[11px] text-slate-500">Hassle-free replacement</div>
+            </div>
+          </div>
+
+          <div onclick="openTrackOrderModal()" class="cursor-pointer flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-[#c8102e] flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900">24/7 Support</div>
+              <div class="text-[11px] text-slate-500">Live order tracking</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-[#c8102e] flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Secure Payments</div>
+              <div class="text-[11px] text-slate-500">bKash, Nagad, Rocket & COD</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Community Newsletter Banner (Reference Style) -->
+        <section class="rounded-2xl bg-slate-100 border border-slate-200 p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-white border border-slate-200 text-[#c8102e] flex items-center justify-center shrink-0 shadow-2xs">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-950">Join the TechVerse Community</h3>
+              <p class="text-xs text-slate-600">Get exclusive deals, new book releases, and tech offers straight to your inbox.</p>
+            </div>
+          </div>
+          <form onsubmit="event.preventDefault(); this.reset(); showToast('Subscribed to TechVerse updates!');" class="flex w-full md:w-auto gap-2">
+            <input type="email" required placeholder="Your email address" class="flex-1 md:w-64 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:border-[#c8102e] focus:outline-none" />
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#c8102e] hover:bg-[#a80c25] text-white text-xs font-extrabold shrink-0 transition">
+              Subscribe
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <!-- Dedicated Separate Book Page View (Preserved Intact) -->
+    <section id="book-hub-section" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-2xs">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="resetAllFilters()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-[#c8102e] text-white text-xs font-bold transition">
+            <span>←</span>
+            <span>Home</span>
+          </button>
+          <div class="text-xs text-slate-500">
+            <span>Home</span>
+            <span class="mx-1">/</span>
+            <span id="book-page-breadcrumb" class="font-bold text-[#c8102e]">বই</span>
+          </div>
+        </div>
+        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-[#c8102e]">Book Store Page</span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-gray-200 p-3.5 sm:p-5 shadow-xs space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <button type="button" onclick="toggleBookSidebarFilter()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-300 bg-white hover:border-[#c8102e] text-xs font-bold text-gray-800 shrink-0">
+              <span>⚙</span>
+              <span>Filter</span>
+            </button>
+            <button type="button" onclick="cycleBookSort()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-300 bg-white hover:border-[#c8102e] text-xs font-bold text-gray-800 shrink-0">
+              <span>⇅</span>
+              <span id="book-sort-chip">Sort</span>
+            </button>
+            <button type="button" onclick="setBookQuickTag('Best Seller')" id="book-tag-bestseller" class="px-3 py-1.5 rounded-xl border border-gray-300 bg-white hover:border-[#c8102e] text-xs font-bold text-gray-800 shrink-0">
+              Best Seller
+            </button>
+            <button type="button" onclick="setBookQuickTag('New Released')" id="book-tag-new" class="px-3 py-1.5 rounded-xl border border-gray-300 bg-white hover:border-[#c8102e] text-xs font-bold text-gray-800 shrink-0">
+              New Released
+            </button>
+          </div>
+          <button type="button" onclick="resetAllFilters()" class="text-xs font-bold text-[#c8102e] hover:underline shrink-0">
+            Back to All Categories
+          </button>
+        </div>
+
+        <div id="book-subcategories-row" class="flex flex-row items-start gap-3 sm:gap-4 overflow-x-auto pb-1 no-scrollbar touch-pan-x select-none border border-gray-100 rounded-2xl p-3 bg-gray-50/50"></div>
+
+        <button type="button" onclick="openAuthorsModal()" class="w-full flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white hover:border-[#c8102e] px-4 py-3 text-left transition">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-[#c8102e] font-extrabold text-sm shrink-0">
+              ✒
+            </div>
+            <div>
+              <div class="text-sm sm:text-base font-extrabold text-gray-900">Shop by Author</div>
+              <div class="text-xs text-gray-500">1,27,587 listed authors • Browse top Bangladeshi & world writers</div>
+            </div>
+          </div>
+          <span class="text-lg font-extrabold text-gray-800">→</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <aside id="book-desktop-sidebar" class="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-gray-200 p-4 space-y-5 shadow-xs">
+          <div>
+            <h3 class="text-sm font-extrabold text-gray-900 mb-2.5">Shop By Categories</h3>
+            <div id="book-sidebar-categories" class="space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+
+          <div class="border-t border-gray-100 pt-4">
+            <h3 class="text-sm font-extrabold text-gray-900 mb-2">Sort</h3>
+            <div class="space-y-1.5 text-xs text-gray-700">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="bookSortRadio" value="default" checked onchange="applyBookSort(this.value)" class="accent-[#c8102e]" /> Best Seller</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="bookSortRadio" value="new" onchange="applyBookSort(this.value)" class="accent-[#c8102e]" /> New Released</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="bookSortRadio" value="price-asc" onchange="applyBookSort(this.value)" class="accent-[#c8102e]" /> Price - Low to High</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="bookSortRadio" value="price-desc" onchange="applyBookSort(this.value)" class="accent-[#c8102e]" /> Price - High to Low</label>
+            </div>
+          </div>
+
+          <div class="border-t border-gray-100 pt-4 space-y-2 text-xs text-gray-700">
+            <label class="flex items-center gap-2 cursor-pointer font-semibold">
+              <input type="checkbox" id="book-in-stock-only" onchange="renderBookHub()" class="accent-[#c8102e] rounded" />
+              <span>In Stock</span>
+            </label>
+          </div>
+
+          <div class="border-t border-gray-100 pt-4 space-y-2">
+            <h3 class="text-sm font-extrabold text-gray-900">Shop by Price (৳)</h3>
+            <input type="range" id="book-max-price" min="200" max="2000" step="50" value="2000" oninput="updateBookPriceLabel(this.value); renderBookHub();" class="w-full accent-[#c8102e]" />
+            <div class="flex justify-between text-[11px] font-semibold text-gray-600">
+              <span>৳0</span>
+              <span id="book-price-label">৳2,000</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="lg:col-span-9 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-gray-200 px-4 py-3">
+            <div>
+              <h3 id="book-hub-title" class="text-base sm:text-lg font-extrabold text-gray-900">Book</h3>
+              <p id="book-hub-subtitle" class="text-xs text-gray-500">Showing curated books in Bangladesh</p>
+            </div>
+            <button type="button" onclick="resetBookHubFilters()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-50 text-[#c8102e] hover:bg-rose-100">
+              Clear Book Filters
+            </button>
+          </div>
+          <div id="book-hub-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Product Details Page View (Preserved Intact) -->
+    <section id="product-detail-section" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-2xs">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeProductDetailPage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-[#c8102e] text-white text-xs font-bold transition">
+            <span>←</span>
+            <span>Back</span>
+          </button>
+          <div class="text-xs text-slate-500">
+            <button type="button" onclick="resetAllFilters()" class="hover:text-[#c8102e]">Home</button>
+            <span class="mx-1">/</span>
+            <span id="pdp-breadcrumb-cat" class="font-semibold text-slate-700">Category</span>
+            <span class="mx-1">/</span>
+            <span id="pdp-breadcrumb-title" class="font-bold text-[#c8102e]">Product</span>
+          </div>
+        </div>
+        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-[#c8102e]">Product Details</span>
+      </div>
+
+      <div id="product-detail-content" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-7 shadow-2xs"></div>
+
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Related Products</h3>
+        <div id="product-detail-related" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Multi-Column Dark Footer (Reference Style) -->
+  <footer class="bg-[#090d14] text-slate-300 border-t border-slate-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 text-xs">
+      <div class="lg:col-span-1 space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-[#c8102e] text-white flex items-center justify-center font-extrabold text-sm">T</div>
+          <span class="text-white font-extrabold text-lg">Tech<span class="text-[#c8102e]">Verse</span></span>
+        </div>
+        <p class="text-slate-400 leading-relaxed">
+          Innovative electronics, authentic books, and everyday essentials for a smarter Bangladesh.
+        </p>
+        <p class="text-slate-400">Payment Number: <span class="text-white font-bold">01870108221</span></p>
+      </div>
+
+      <div>
+        <div class="text-white font-extrabold mb-3">Shop</div>
+        <ul class="space-y-2 text-slate-400">
+          <li><button type="button" onclick="filterByCategory('বই')" class="hover:text-white">বই (Books)</button></li>
+          <li><button type="button" onclick="filterByCategory('Electronics')" class="hover:text-white">Electronics</button></li>
+          <li><button type="button" onclick="filterByCategory('সিরাতে রাসুল ﷺ')" class="hover:text-white">সিরাতে রাসুল ﷺ</button></li>
+          <li><button type="button" onclick="filterByCategory('Power Bank')" class="hover:text-white">Power Bank</button></li>
+          <li><button type="button" onclick="filterByCategory('Wearable Technologies')" class="hover:text-white">Wearables</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="text-white font-extrabold mb-3">Categories</div>
+        <ul class="space-y-2 text-slate-400">
+          <li><button type="button" onclick="filterByCategory('Sound and Audio System')" class="hover:text-white">Sound & Audio</button></li>
+          <li><button type="button" onclick="filterByCategory('Phone, Tab and Accessories')" class="hover:text-white">Phone & Tab</button></li>
+          <li><button type="button" onclick="filterByCategory('ভর্তি পরীক্ষার প্রস্তুতি')" class="hover:text-white">Admission Prep</button></li>
+          <li><button type="button" onclick="filterByCategory('T-shirt')" class="hover:text-white">Fashion & T-shirt</button></li>
+          <li><button type="button" onclick="resetAllFilters(); scrollToSection('categories-section');" class="hover:text-white">All 32 Categories</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="text-white font-extrabold mb-3">Support</div>
+        <ul class="space-y-2 text-slate-400">
+          <li><button type="button" onclick="openTrackOrderModal()" class="hover:text-white">Track Order</button></li>
+          <li><button type="button" onclick="openReturnPolicyModal()" class="hover:text-white">Returns & Refunds</button></li>
+          <li><button type="button" onclick="openAuthModal()" class="hover:text-white">Customer Account</button></li>
+          <li><button type="button" onclick="openCartModal()" class="hover:text-white">Checkout & Payments</button></li>
+        </ul>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="text-white font-extrabold mb-1">Bangladesh Delivery & Pay</div>
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2 text-[11px]">
+          <div class="text-white font-bold">bKash • Nagad • Rocket • COD</div>
+          <div class="text-slate-400">Merchant/Personal: 01870108221</div>
+          <!-- Visa & Mastercard Vector Logos -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <span class="inline-flex items-center justify-center px-2 py-1 rounded bg-white text-[#1a1f71] font-extrabold italic text-[10px] tracking-wider shadow-2xs">
+              VISA
+            </span>
+            <span class="inline-flex items-center justify-center gap-0.5 px-2 py-1 rounded bg-white text-slate-900 font-bold text-[9px] shadow-2xs">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#eb001b]"></span>
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#f79e1b] -ml-1"></span>
+              <span class="ml-0.5 text-[9px] font-extrabold text-slate-800">Mastercard</span>
+            </span>
+            <span class="inline-flex items-center justify-center px-1.5 py-1 rounded bg-[#e2136e] text-white font-extrabold text-[9px]">
+              bKash
+            </span>
+            <span class="inline-flex items-center justify-center px-1.5 py-1 rounded bg-[#f6921e] text-white font-extrabold text-[9px]">
+              Nagad
+            </span>
+          </div>
+          <div class="text-rose-400 font-semibold pt-0.5">Cash on Delivery Available</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-slate-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+        <span>© 2026 TechVerse Bangladesh. All rights reserved.</span>
+        <div class="flex items-center gap-4">
+          <button type="button" onclick="openReturnPolicyModal()" class="hover:text-slate-300">Return Policy</button>
+          <button type="button" onclick="openTrackOrderModal()" class="hover:text-slate-300">Order Tracking</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Reusable Modal Backdrop -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-5">
+    <div id="modal-card" class="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 shadow-xl">
+      <button type="button" onclick="closeModal()" aria-label="Close modal" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">
+        ✕
+      </button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-xs rounded-xl bg-slate-900 text-white text-xs font-semibold px-4 py-3 shadow-lg border border-slate-700"></div>
+
+  <script>
+    const SYNC_STORAGE_KEY = 'olshop_store_sync_v1';
+    const SYNC_CHANNEL_NAME = 'olshop_sync';
+    const PAYMENT_NUMBER = '01870108221';
+
+    const CATEGORIES_32 = [
+      'বই',
+      'Electronics',
+      'সিরাতে রাসুল ﷺ',
+      'Ebook',
+      'Beauty & Health',
+      'Audiobook',
+      'ভর্তি পরীক্ষার প্রস্তুতি',
+      'Stationery',
+      'Gift Voucher',
+      'Groceries',
+      'Science Kit',
+      'Islamic',
+      'Mother, Baby & Kids',
+      'Sound and Audio System',
+      'Wearable Technologies',
+      'Power Bank',
+      'Appliances',
+      'Medical Devices & Accessories',
+      'Phone, Tab and Accessories',
+      'পশ্চিমবঙ্গের বই',
+      'Kitchen & Dining',
+      'Automotive & Motors',
+      'Fashion',
+      'Tools, DIY & Outdoor',
+      'Computer Component',
+      'Bedding & Bath',
+      'Furniture & Decor',
+      'Food Products',
+      'Sports & Outdoors',
+      'Bags',
+      'Travel Accessories',
+      'T-shirt'
+    ];
+
+    const HERO_SLIDES = [
+      {
+        badge: '🇧🇩 Bangladesh Storefront',
+        title: 'Books, Gadgets & Everyday Essentials Delivered Nationwide',
+        subtitle: 'Pay effortlessly via bKash, Nagad, Rocket, or Cash on Delivery across Dhaka and all 64 districts.',
+        ctaText: 'Explore Books',
+        ctaAction: "filterByCategory('বই')"
+      },
+      {
+        badge: '⚡ Fast Tech & Power',
+        title: 'Power Banks, Audio Gear & Smart Accessories',
+        subtitle: 'Authentic tech picks with transparent pricing in BDT (৳) and instant order tracking.',
+        ctaText: 'Shop Electronics',
+        ctaAction: "filterByCategory('Electronics')"
+      }
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      { id: 'P-101', title: 'আধুনিক বাংলা রচনাবলি (হার্ডকভার)', author: 'হুমায়ূন আহমেদ', category: 'বই', bookSub: 'রচনাসমগ্র/সংকলন', price: 650, oldPrice: 800, rating: 4.9, badge: 'Best Seller', stock: 35, accent: '#c8102e' },
+      { id: 'P-102', title: '20,000mAh 22.5W Fast Charge Power Bank', category: 'Power Bank', price: 2150, rating: 4.8, badge: 'Fast Charge', stock: 22 },
+      { id: 'P-103', title: 'সিরাতে রাসুল ﷺ (সম্পূর্ণ খণ্ড)', author: 'মাওলানা সাফিউর রহমান', category: 'সিরাতে রাসুল ﷺ', bookSub: 'ইতিহাস ও ঐতিহ্য', price: 980, oldPrice: 1200, rating: 5.0, badge: 'Best Seller', stock: 18, accent: '#047857' },
+      { id: 'P-104', title: 'Smart AMOLED Fitness Watch', category: 'Wearable Technologies', price: 3490, rating: 4.7, badge: 'New', stock: 15 },
+      { id: 'P-105', title: 'বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি গাইড', author: 'শিক্ষা গবেষণা পরিষদ', category: 'ভর্তি পরীক্ষার প্রস্তুতি', bookSub: 'প্রফেশনাল, জা...', price: 540, oldPrice: 650, rating: 4.8, badge: 'New Released', stock: 40, accent: '#1d4ed8' },
+      { id: 'P-106', title: 'Wireless ANC Studio Headphones', category: 'Sound and Audio System', price: 2890, rating: 4.7, badge: 'Hot Deal', stock: 12 },
+      { id: 'P-107', title: 'Premium Cotton Polo & Crew T-Shirt', category: 'T-shirt', price: 590, rating: 4.6, badge: 'Comfort', stock: 50 },
+      { id: 'P-108', title: 'Digital Blood Pressure Monitor', category: 'Medical Devices & Accessories', price: 1850, rating: 4.9, badge: 'Verified', stock: 20 },
+      { id: 'B-201', title: 'শিশু-কিশোর গল্প ও বিজ্ঞান সমগ্র', author: 'মুহম্মদ জাফর ইকবাল', category: 'বই', bookSub: 'শিশু-কিশোর বই', price: 420, oldPrice: 525, rating: 4.9, badge: 'Best Seller', stock: 28, accent: '#ea580c' },
+      { id: 'B-202', title: 'মিসির আলি সমগ্র ও রহস্য কাহিনী', author: 'হুমায়ূন আহমেদ', category: 'বই', bookSub: 'রহস্য, গোয়েন্দা...', price: 560, oldPrice: 700, rating: 4.9, badge: 'Best Seller', stock: 24, accent: '#334155' },
+      { id: 'B-203', title: 'ইতিহাস ও ঐতিহ্যের সাতকাহন', author: 'আবুল মোমেন', category: 'বই', bookSub: 'ইতিহাস ও ঐতিহ্য', price: 480, oldPrice: 600, rating: 4.8, badge: 'New Released', stock: 19, accent: '#b45309' },
+      { id: 'B-204', title: 'ছোটগল্প ও উপন্যাসের নির্বাচিত সংকলন', author: 'সৈয়দ ওয়ালীউল্লাহ', category: 'বই', bookSub: 'গল্প', price: 390, oldPrice: 480, rating: 4.8, badge: 'Best Seller', stock: 31, accent: '#6d28d9' },
+      { id: 'B-205', title: 'প্রবন্ধ ও আধুনিক চিন্তাভাবনা', author: 'আহমদ ছফা', category: 'বই', bookSub: 'প্রবন্ধ', price: 450, oldPrice: 550, rating: 4.7, badge: 'New Released', stock: 16, accent: '#0f766e' },
+      { id: 'B-206', title: 'বিশ্বসাহিত্যের সেরা অনুবাদ সিরিজ', author: 'খসরু চৌধুরী', category: 'বই', bookSub: 'অনুবাদ', price: 510, oldPrice: 640, rating: 4.8, badge: 'New Released', stock: 21, accent: '#be123c' },
+      { id: 'B-207', title: 'ভ্রমণ ও প্রবাসের দিনলিপি', author: 'সৈয়দ মুজতবা আলী', category: 'বই', bookSub: 'ভ্রমণ ও প্রবাস', price: 360, oldPrice: 450, rating: 4.9, badge: 'Best Seller', stock: 27, accent: '#0369a1' },
+      { id: 'B-208', title: 'মুক্তিযুদ্ধের দলিল ও স্মৃতিকথা', author: 'রশিদ হায়দার', category: 'বই', bookSub: 'মুক্তিযুদ্ধ', price: 620, oldPrice: 750, rating: 5.0, badge: 'Best Seller', stock: 14, accent: '#991b1b' }
+    ];
+
+    const BOOK_SUBCATEGORIES = [
+      { name: 'শিশু-কিশোর বই', color: '#ea580c' },
+      { name: 'ইতিহাস ও ঐতিহ্য', color: '#b45309' },
+      { name: 'রহস্য, গোয়েন্দা...', color: '#334155' },
+      { name: 'গল্প', color: '#6d28d9' },
+      { name: 'প্রবন্ধ', color: '#0f766e' },
+      { name: 'অনুবাদ', color: '#be123c' },
+      { name: 'ভ্রমণ ও প্রবাস', color: '#0369a1' },
+      { name: 'মুক্তিযুদ্ধ', color: '#991b1b' },
+      { name: 'রচনাসমগ্র/সংকলন', color: '#c8102e' }
+    ];
+
+    const BOOK_CATEGORY_TRIGGERS = new Set([
+      'বই',
+      'সিরাতে রাসুল ﷺ',
+      'Ebook',
+      'Audiobook',
+      'ভর্তি পরীক্ষার প্রস্তুতি',
+      'পশ্চিমবঙ্গের বই'
+    ]);
+
+    const bookState = {
+      subCategory: 'All',
+      quickTag: '',
+      sort: 'default',
+      maxPrice: 2000
+    };
+
+    const state = {
+      heroIndex: 0,
+      activeCategory: 'All',
+      selectedProductId: null,
+      detailQty: 1,
+      wishlistOnly: false,
+      searchQuery: '',
+      sortBy: 'default',
+      cart: [],
+      wishlist: [],
+      customers: [],
+      activeCustomer: null,
+      orders: [
+        {
+          id: 'ORD-BD-1001',
+          customerName: 'Noor Hasan',
+          phone: '01711000000',
+          address: 'Dhanmondi, Dhaka',
+          zone: 'inside_dhaka',
+          deliveryCharge: 70,
+          paymentMethod: 'bKash',
+          senderNumber: '01711000000',
+          trxId: 'TXN982341',
+          status: 'Confirmed & Processing',
+          total: 720,
+          createdAt: new Date().toISOString(),
+          items: [{ id: 'P-101', title: 'আধুনিক বাংলা রচনাবলি (হার্ডকভার)', price: 650, qty: 1 }]
+        }
+      ]
+    };
+
+    let syncChannel = null;
+
+    function formatBDT(amount) {
+      return '৳' + Number(amount || 0).toLocaleString('en-IN');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function loadSyncState() {
+      try {
+        const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.orders)) state.orders = data.orders;
+        if (Array.isArray(data.customers)) state.customers = data.customers;
+        if (Array.isArray(data.cart)) state.cart = data.cart;
+        if (Array.isArray(data.wishlist)) state.wishlist = data.wishlist;
+        if (data.activeCustomer) state.activeCustomer = data.activeCustomer;
+      } catch (e) {}
+    }
+
+    function persistSyncState(eventType) {
+      try {
+        const payload = {
+          orders: state.orders,
+          customers: state.customers,
+          cart: state.cart,
+          wishlist: state.wishlist,
+          activeCustomer: state.activeCustomer,
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(payload));
+        if (syncChannel) {
+          syncChannel.postMessage({ type: eventType || 'STORE_UPDATED', payload });
+        }
+      } catch (e) {}
+    }
+
+    function initSyncChannel() {
+      try {
+        if ('BroadcastChannel' in window) {
+          syncChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+          syncChannel.onmessage = (event) => {
+            if (event && event.data && event.data.payload) {
+              const p = event.data.payload;
+              if (Array.isArray(p.orders)) state.orders = p.orders;
+              if (Array.isArray(p.customers)) state.customers = p.customers;
+              updateBadges();
+            }
+          };
+        }
+      } catch (e) {}
+    }
+
+    function getCategoryIconSvg(cat) {
+      const map = {
+        'বই': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>',
+        'Electronics': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M9 16v4M15 16v4"/></svg>',
+        'সিরাতে রাসুল ﷺ': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 2-5 5-5 8h10c0-3-2-6-5-8z"/><path d="M5 11v9h14v-9"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/><path d="M12 1v2"/></svg>',
+        'Ebook': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/><circle cx="12" cy="19" r="0.8" fill="currentColor"/></svg>',
+        'Beauty & Health': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3H9z"/><rect x="7" y="6" width="10" height="15" rx="2"/><path d="M12 11v4M10 13h4"/></svg>',
+        'Audiobook': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+        'ভর্তি পরীক্ষার প্রস্তুতি': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+        'Stationery': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>',
+        'Gift Voucher': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8c-2-3-5-3-5 0s5 0 5 0zm0 0c2-3 5-3 5 0s-5 0-5 0z"/></svg>',
+        'Groceries': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 11.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L22 7H6"/></svg>',
+        'Science Kit': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7 14h10"/></svg>',
+        'Islamic': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><path d="M19 3v4M17 5h4"/></svg>',
+        'Mother, Baby & Kids': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/><path d="M12 3c1.5 0 2 1.5 1 2.5"/></svg>',
+        'Sound and Audio System': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6" r="1.2"/></svg>',
+        'Wearable Technologies': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18v4h6v-4"/><path d="M12 9v3l2 1"/></svg>',
+        'Power Bank': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M10 2v2M14 2v2"/><path d="m13 9-3 4h4l-2 4"/></svg>',
+        'Appliances': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6h2M14 6h2"/></svg>',
+        'Medical Devices & Accessories': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>',
+        'Phone, Tab and Accessories': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
+        'পশ্চিমবঙ্গের বই': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+        'Kitchen & Dining': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+        'Automotive & Motors': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l2-5h10l2 5"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',
+        'Fashion': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2c0 .7-.4 1.4-1 1.7L20 11H4l7-5.3c-.6-.3-1-1-1-1.7a2 2 0 0 1 2-2z"/><path d="M5 11l2 10h10l2-10"/></svg>',
+        'Tools, DIY & Outdoor': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+        'Computer Component': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+        'Bedding & Bath': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>',
+        'Furniture & Decor': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"/><path d="M5 18v2M19 18v2"/></svg>',
+        'Food Products': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>',
+        'Sports & Outdoors': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+        'Bags': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+        'Travel Accessories': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="12" height="14" rx="2"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><path d="M9 21v1M15 21v1"/></svg>',
+        'T-shirt': '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>'
+      };
+      return map[cat] || '<svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>';
+    }
+
+    function renderHero() {
+      const container = document.getElementById('hero-slide-content');
+      const dots = document.getElementById('hero-dots');
+      if (!container || !dots) return;
+      const slide = HERO_SLIDES[state.heroIndex % HERO_SLIDES.length];
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-7 space-y-3.5">
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-rose-400">
+              ${escapeHtml(slide.badge)}
+            </span>
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-white">
+              ${escapeHtml(slide.title)}
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
+              ${escapeHtml(slide.subtitle)}
+            </p>
+            <div class="pt-1">
+              <button type="button" onclick="${slide.ctaAction}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-slate-950 hover:bg-[#c8102e] hover:text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+                <span>${escapeHtml(slide.ctaText)}</span>
+                <span>→</span>
+              </button>
+            </div>
+            <div class="pt-3 flex flex-wrap items-center gap-4 sm:gap-6 text-[11px] text-slate-300">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center text-rose-400">⚡</span>
+                <span>Authentic<br/>Products</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center text-rose-400">✓</span>
+                <span>Trusted<br/>Quality</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center text-rose-400">🚚</span>
+                <span>Fast 64-District<br/>Delivery</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 flex items-center justify-center">
+            <div class="relative w-full max-w-xs sm:max-w-sm rounded-3xl bg-gradient-to-br from-white/10 to-white/5 border border-white/15 p-6 backdrop-blur-xs shadow-2xl">
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-2.5 py-1 rounded-full bg-[#c8102e] text-white text-[10px] font-extrabold">TechVerse Picks</span>
+                <span class="text-xs font-bold text-slate-300">BDT ৳</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div onclick="filterByCategory('বই')" class="cursor-pointer rounded-2xl bg-slate-950/70 border border-white/10 p-3.5 text-center hover:border-[#c8102e] transition">
+                  <div class="text-rose-400 flex justify-center mb-1.5">${getCategoryIconSvg('বই')}</div>
+                  <div class="text-xs font-extrabold text-white">বই সমগ্র</div>
+                  <div class="text-[10px] text-slate-400">From ৳360</div>
+                </div>
+                <div onclick="filterByCategory('Power Bank')" class="cursor-pointer rounded-2xl bg-slate-950/70 border border-white/10 p-3.5 text-center hover:border-[#c8102e] transition">
+                  <div class="text-rose-400 flex justify-center mb-1.5">${getCategoryIconSvg('Power Bank')}</div>
+                  <div class="text-xs font-extrabold text-white">Power Bank</div>
+                  <div class="text-[10px] text-slate-400">Fast Charge</div>
+                </div>
+                <div onclick="filterByCategory('Wearable Technologies')" class="cursor-pointer rounded-2xl bg-slate-950/70 border border-white/10 p-3.5 text-center hover:border-[#c8102e] transition">
+                  <div class="text-rose-400 flex justify-center mb-1.5">${getCategoryIconSvg('Wearable Technologies')}</div>
+                  <div class="text-xs font-extrabold text-white">Smart Watch</div>
+                  <div class="text-[10px] text-slate-400">AMOLED</div>
+                </div>
+                <div onclick="filterByCategory('Sound and Audio System')" class="cursor-pointer rounded-2xl bg-slate-950/70 border border-white/10 p-3.5 text-center hover:border-[#c8102e] transition">
+                  <div class="text-rose-400 flex justify-center mb-1.5">${getCategoryIconSvg('Sound and Audio System')}</div>
+                  <div class="text-xs font-extrabold text-white">Audio Gear</div>
+                  <div class="text-[10px] text-slate-400">Studio ANC</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      dots.innerHTML = HERO_SLIDES.map((_, idx) => `
+        <button type="button" onclick="state.heroIndex=${idx}; renderHero();" class="h-2 rounded-full transition ${idx === state.heroIndex ? 'w-6 bg-white' : 'w-2 bg-white/35'}"></button>
+      `).join('');
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categories-grid-32');
+      if (!grid) return;
+      grid.innerHTML = CATEGORIES_32.map((cat, index) => {
+        const isActive = state.activeCategory === cat;
+        return `
+          <button
+            type="button"
+            onclick="filterByCategory('${escapeHtml(cat)}')"
+            class="group shrink-0 w-[92px] sm:w-[106px] flex flex-col items-center text-center focus:outline-none"
+          >
+            <div class="relative w-[78px] h-[78px] sm:w-[88px] sm:h-[88px] rounded-2xl border transition flex items-center justify-center shadow-2xs ${
+              isActive
+                ? 'bg-[#c8102e] border-[#c8102e] text-white shadow-sm'
+                : 'bg-white border-slate-300 text-slate-950 group-hover:border-[#c8102e] group-hover:bg-rose-50/40 group-hover:text-[#c8102e]'
+            }">
+              <span class="absolute top-1.5 left-1.5 text-[9px] font-extrabold px-1.5 py-0.2 rounded-md ${
+                isActive ? 'bg-slate-950 text-white' : 'bg-slate-950 text-white group-hover:bg-[#c8102e]'
+              }">
+                ${index + 1}
+              </span>
+              ${getCategoryIconSvg(cat)}
+            </div>
+            <span class="mt-1.5 text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 ${
+              isActive ? 'text-[#c8102e]' : 'text-slate-900 group-hover:text-[#c8102e]'
+            }">
+              ${escapeHtml(cat)}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function isBookViewActive() {
+      return !state.selectedProductId && !state.wishlistOnly && BOOK_CATEGORY_TRIGGERS.has(state.activeCategory);
+    }
+
+    function renderBookCoverSvg(book) {
+      const color = book.accent || '#c8102e';
+      const title = escapeHtml((book.title || 'Book').slice(0, 22));
+      const author = escapeHtml((book.author || 'TechVerse Books').slice(0, 18));
+      return `
+        <svg viewBox="0 0 120 160" class="w-24 h-32 sm:w-28 sm:h-36 drop-shadow-sm">
+          <rect x="14" y="8" width="92" height="144" rx="8" fill="${color}" />
+          <rect x="14" y="8" width="12" height="144" rx="3" fill="#0f172a" fill-opacity="0.35" />
+          <rect x="32" y="22" width="66" height="44" rx="4" fill="#ffffff" fill-opacity="0.16" />
+          <text x="65" y="42" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">${title.slice(0, 14)}</text>
+          <text x="65" y="54" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="600">${title.slice(14, 24)}</text>
+          <line x1="34" y1="80" x2="96" y2="80" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.5" />
+          <text x="65" y="136" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="600">${author}</text>
+        </svg>
+      `;
+    }
+
+    function renderProductCardHtml(item) {
+      const inWish = state.wishlist.includes(item.id);
+      const isBook = BOOK_CATEGORY_TRIGGERS.has(item.category);
+      return `
+        <article onclick="openProductDetail('${escapeHtml(item.id)}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-[#c8102e] p-3.5 flex flex-col justify-between shadow-2xs hover:shadow-md transition group">
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-2.5">
+              <span class="px-2 py-0.5 rounded-full bg-rose-50 text-[#c8102e] text-[10px] font-extrabold">
+                ${escapeHtml(item.badge || 'Featured')}
+              </span>
+              <button type="button" onclick="event.stopPropagation(); toggleWishlist('${escapeHtml(item.id)}')" class="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-xs ${inWish ? 'bg-[#c8102e] text-white border-[#c8102e]' : 'text-slate-500 hover:text-[#c8102e]'}">
+                ♥
+              </button>
+            </div>
+            <div class="h-32 sm:h-36 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center mb-3 overflow-hidden">
+              ${isBook ? renderBookCoverSvg(item) : `<div class="text-[#c8102e] scale-125">${getCategoryIconSvg(item.category)}</div>`}
+            </div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">${escapeHtml(item.category)}</div>
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 line-clamp-2 group-hover:text-[#c8102e] transition">
+              ${escapeHtml(item.title)}
+            </h3>
+            ${item.author ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.author)}</div>` : ''}
+          </div>
+          <div class="pt-3 mt-2 border-t border-slate-100 space-y-2">
+            <div class="flex items-baseline justify-between gap-1">
+              <div>
+                <span class="text-sm sm:text-base font-extrabold text-[#c8102e]">${formatBDT(item.price)}</span>
+                ${item.oldPrice ? `<span class="ml-1 text-[11px] text-slate-400 line-through">${formatBDT(item.oldPrice)}</span>` : ''}
+              </div>
+              <span class="text-[11px] font-bold text-amber-600">★ ${item.rating}</span>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); addToCart('${escapeHtml(item.id)}')" class="w-full py-2 rounded-xl bg-slate-950 hover:bg-[#c8102e] text-white text-xs font-bold transition">
+              Add to Cart
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      const heading = document.getElementById('products-heading');
+      const subtext = document.getElementById('products-subtext');
+      if (!grid) return;
+
+      let list = [...DEFAULT_PRODUCTS];
+      if (state.wishlistOnly) {
+        list = list.filter((p) => state.wishlist.includes(p.id));
+        if (heading) heading.textContent = 'My Wishlist';
+        if (subtext) subtext.textContent = `${list.length} saved item(s)`;
+      } else if (state.activeCategory !== 'All') {
+        list = list.filter((p) => p.category === state.activeCategory);
+        if (heading) heading.textContent = state.activeCategory;
+        if (subtext) subtext.textContent = `Showing ${list.length} item(s) in ${state.activeCategory}`;
+      } else {
+        if (heading) heading.textContent = 'Featured Products';
+        if (subtext) subtext.textContent = 'Fast delivery across Dhaka & all 64 districts in Bangladesh';
+      }
+
+      if (state.searchQuery.trim()) {
+        const q = state.searchQuery.trim().toLowerCase();
+        list = list.filter(
+          (p) =>
+            p.title.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q) ||
+            (p.author && p.author.toLowerCase().includes(q))
+        );
+      }
+
+      if (state.sortBy === 'price-asc') list.sort((a, b) => a.price - b.price);
+      if (state.sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
+      if (state.sortBy === 'rating-desc') list.sort((a, b) => b.rating - a.rating);
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+            <div class="text-sm font-extrabold text-slate-900">No items matched your filter</div>
+            <p class="text-xs text-slate-500">Try clearing your search or viewing all 32 categories.</p>
+            <button type="button" onclick="resetAllFilters()" class="mt-2 px-4 py-2 rounded-xl bg-[#c8102e] text-white text-xs font-bold">
+              Show All Products
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map((item) => renderProductCardHtml(item)).join('');
+    }
+
+    function renderBookHub() {
+      const subRow = document.getElementById('book-subcategories-row');
+      const sideCats = document.getElementById('book-sidebar-categories');
+      const grid = document.getElementById('book-hub-grid');
+      const title = document.getElementById('book-hub-title');
+      const subtitle = document.getElementById('book-hub-subtitle');
+      const crumb = document.getElementById('book-page-breadcrumb');
+      if (!subRow || !grid) return;
+
+      if (crumb) crumb.textContent = bookState.subCategory === 'All' ? state.activeCategory : `${state.activeCategory} / ${bookState.subCategory}`;
+
+      subRow.innerHTML = BOOK_SUBCATEGORIES.map((sub) => {
+        const active = bookState.subCategory === sub.name;
+        return `
+          <button type="button" onclick="selectBookSubCategory('${escapeHtml(sub.name)}')" class="shrink-0 w-[96px] flex flex-col items-center text-center group">
+            <div class="w-[74px] h-[74px] rounded-full border-2 flex items-center justify-center transition ${
+              active ? 'border-[#c8102e] bg-rose-50' : 'border-sky-100 bg-white group-hover:border-[#c8102e]'
+            }">
+              <div class="w-9 h-12 rounded-md shadow-2xs flex items-center justify-center text-white text-[9px] font-extrabold px-1 text-center" style="background:${sub.color}">
+                বই
+              </div>
+            </div>
+            <span class="mt-1.5 text-[11px] font-bold line-clamp-1 ${active ? 'text-[#c8102e]' : 'text-slate-800'}">
+              ${escapeHtml(sub.name)}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      if (sideCats) {
+        sideCats.innerHTML = ['All', ...BOOK_SUBCATEGORIES.map((s) => s.name)].map((name) => `
+          <label class="flex items-center gap-2 cursor-pointer py-0.5 ${bookState.subCategory === name ? 'text-[#c8102e] font-bold' : 'text-slate-700'}">
+            <input type="radio" name="bookSubRadio" ${bookState.subCategory === name ? 'checked' : ''} onchange="selectBookSubCategory('${escapeHtml(name)}')" class="accent-[#c8102e]" />
+            <span>${escapeHtml(name === 'All' ? 'সকল বই (All Books)' : name)}</span>
+          </label>
+        `).join('');
+      }
+
+      let books = DEFAULT_PRODUCTS.filter((p) => BOOK_CATEGORY_TRIGGERS.has(p.category));
+      if (state.activeCategory !== 'বই') {
+        const exact = books.filter((p) => p.category === state.activeCategory);
+        if (exact.length) books = exact;
+      }
+      if (bookState.subCategory !== 'All') {
+        books = books.filter((p) => p.bookSub === bookState.subCategory);
+      }
+      if (bookState.quickTag) {
+        books = books.filter((p) => p.badge === bookState.quickTag);
+      }
+      const inStockEl = document.getElementById('book-in-stock-only');
+      if (inStockEl && inStockEl.checked) {
+        books = books.filter((p) => (p.stock || 0) > 0);
+      }
+      books = books.filter((p) => p.price <= bookState.maxPrice);
+
+      if (bookState.sort === 'price-asc') books.sort((a, b) => a.price - b.price);
+      if (bookState.sort === 'price-desc') books.sort((a, b) => b.price - a.price);
+
+      if (title) title.textContent = bookState.subCategory === 'All' ? state.activeCategory : bookState.subCategory;
+      if (subtitle) subtitle.textContent = `Showing ${books.length} book(s) • Ready to ship across Bangladesh`;
+
+      grid.innerHTML = books.length
+        ? books.map((b) => renderProductCardHtml(b)).join('')
+        : `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-600">No books matched this filter. Click "Clear Book Filters" to view all books.</div>`;
+    }
+
+    function renderProductDetailPage() {
+      const container = document.getElementById('product-detail-content');
+      const relatedGrid = document.getElementById('product-detail-related');
+      const crumbCat = document.getElementById('pdp-breadcrumb-cat');
+      const crumbTitle = document.getElementById('pdp-breadcrumb-title');
+      if (!container) return;
+
+      const product = DEFAULT_PRODUCTS.find((p) => p.id === state.selectedProductId);
+      if (!product) {
+        state.selectedProductId = null;
+        syncPageView();
+        return;
+      }
+
+      const isBook = BOOK_CATEGORY_TRIGGERS.has(product.category);
+      const inWish = state.wishlist.includes(product.id);
+      if (crumbCat) crumbCat.textContent = product.category;
+      if (crumbTitle) crumbTitle.textContent = product.title;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <div class="md:col-span-5 rounded-2xl bg-slate-50 border border-slate-200 p-8 flex items-center justify-center min-h-[240px]">
+            ${isBook ? renderBookCoverSvg(product) : `<div class="text-[#c8102e] scale-[2]">${getCategoryIconSvg(product.category)}</div>`}
+          </div>
+          <div class="md:col-span-7 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-rose-50 text-[#c8102e] text-xs font-extrabold">${escapeHtml(product.badge || 'In Stock')}</span>
+              <span class="text-xs font-semibold text-slate-500">Category: ${escapeHtml(product.category)}</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">${escapeHtml(product.title)}</h1>
+            ${product.author ? `<p class="text-sm font-semibold text-slate-600">Author: <span class="text-[#c8102e]">${escapeHtml(product.author)}</span></p>` : ''}
+            <div class="flex items-center gap-3 text-xs font-bold text-slate-600">
+              <span class="text-amber-600">★ ${product.rating} Rating</span>
+              <span>•</span>
+              <span class="text-emerald-700">In Stock (${product.stock || 20} available)</span>
+            </div>
+            <div class="flex items-baseline gap-2.5 pt-1">
+              <span class="text-2xl sm:text-3xl font-extrabold text-[#c8102e]">${formatBDT(product.price)}</span>
+              ${product.oldPrice ? `<span class="text-sm text-slate-400 line-through">${formatBDT(product.oldPrice)}</span>` : ''}
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              100% authentic product with fast home delivery across Dhaka (${formatBDT(70)}) and outside Dhaka (${formatBDT(120)}). Pay via bKash, Nagad, Rocket, or Cash on Delivery.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <div class="inline-flex items-center rounded-xl border border-slate-300 bg-slate-50">
+                <button type="button" onclick="changeDetailQty(-1)" class="px-3 py-2 text-sm font-extrabold text-slate-700">−</button>
+                <span class="px-3 py-2 text-sm font-extrabold text-slate-900">${state.detailQty}</span>
+                <button type="button" onclick="changeDetailQty(1)" class="px-3 py-2 text-sm font-extrabold text-slate-700">+</button>
+              </div>
+              <button type="button" onclick="addToCart('${escapeHtml(product.id)}', state.detailQty)" class="px-5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">
+                Add to Cart
+              </button>
+              <button type="button" onclick="addToCart('${escapeHtml(product.id)}', state.detailQty); openCartModal();" class="px-5 py-2.5 rounded-xl bg-[#c8102e] hover:bg-[#a80c25] text-white text-xs sm:text-sm font-extrabold transition">
+                Buy Now
+              </button>
+              <button type="button" onclick="toggleWishlist('${escapeHtml(product.id)}'); renderProductDetailPage();" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-extrabold ${inWish ? 'bg-rose-50 text-[#c8102e] border-[#c8102e]' : 'text-slate-700'}">
+                ${inWish ? '♥ Saved' : '♡ Wishlist'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (relatedGrid) {
+        const related = DEFAULT_PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 4);
+        const fallback = related.length ? related : DEFAULT_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
+        relatedGrid.innerHTML = fallback.map((r) => renderProductCardHtml(r)).join('');
+      }
+    }
+
+    function syncPageView() {
+      const homeView = document.getElementById('home-page-view');
+      const bookView = document.getElementById('book-hub-section');
+      const detailView = document.getElementById('product-detail-section');
+      if (!homeView || !bookView || !detailView) return;
+
+      if (state.selectedProductId) {
+        homeView.classList.add('hidden');
+        bookView.classList.add('hidden');
+        detailView.classList.remove('hidden');
+        renderProductDetailPage();
+      } else if (isBookViewActive()) {
+        homeView.classList.add('hidden');
+        detailView.classList.add('hidden');
+        bookView.classList.remove('hidden');
+        renderBookHub();
+      } else {
+        bookView.classList.add('hidden');
+        detailView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        renderCategories();
+        renderProducts();
+      }
+    }
+
+    function filterByCategory(cat) {
+      state.selectedProductId = null;
+      state.wishlistOnly = false;
+      state.activeCategory = cat;
+      bookState.subCategory = 'All';
+      bookState.quickTag = '';
+      syncPageView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetAllFilters() {
+      state.selectedProductId = null;
+      state.wishlistOnly = false;
+      state.activeCategory = 'All';
+      state.searchQuery = '';
+      state.sortBy = 'default';
+      const searchInput = document.getElementById('search-input');
+      if (searchInput) searchInput.value = '';
+      syncPageView();
+    }
+
+    function openProductDetail(productId) {
+      state.selectedProductId = productId;
+      state.detailQty = 1;
+      syncPageView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeProductDetailPage() {
+      state.selectedProductId = null;
+      syncPageView();
+    }
+
+    function changeDetailQty(delta) {
+      state.detailQty = Math.max(1, state.detailQty + delta);
+      renderProductDetailPage();
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val;
+      if (state.selectedProductId) state.selectedProductId = null;
+      syncPageView();
+    }
+
+    function handleSortChange(val) {
+      state.sortBy = val;
+      renderProducts();
+    }
+
+    function toggleWishlistFilter() {
+      state.selectedProductId = null;
+      state.wishlistOnly = !state.wishlistOnly;
+      syncPageView();
+    }
+
+    function selectBookSubCategory(subName) {
+      bookState.subCategory = subName;
+      renderBookHub();
+    }
+
+    function setBookQuickTag(tag) {
+      bookState.quickTag = bookState.quickTag === tag ? '' : tag;
+      renderBookHub();
+    }
+
+    function cycleBookSort() {
+      const order = ['default', 'price-asc', 'price-desc'];
+      const next = order[(order.indexOf(bookState.sort) + 1) % order.length];
+      bookState.sort = next;
+      const chip = document.getElementById('book-sort-chip');
+      if (chip) chip.textContent = next === 'price-asc' ? 'Price ↑' : next === 'price-desc' ? 'Price ↓' : 'Sort';
+      renderBookHub();
+    }
+
+    function applyBookSort(val) {
+      bookState.sort = val;
+      renderBookHub();
+    }
+
+    function updateBookPriceLabel(val) {
+      bookState.maxPrice = Number(val);
+      const lbl = document.getElementById('book-price-label');
+      if (lbl) lbl.textContent = formatBDT(val);
+    }
+
+    function toggleBookSidebarFilter() {
+      const aside = document.getElementById('book-desktop-sidebar');
+      if (aside) aside.classList.toggle('hidden');
+    }
+
+    function resetBookHubFilters() {
+      bookState.subCategory = 'All';
+      bookState.quickTag = '';
+      bookState.sort = 'default';
+      bookState.maxPrice = 2000;
+      const range = document.getElementById('book-max-price');
+      if (range) range.value = 2000;
+      updateBookPriceLabel(2000);
+      renderBookHub();
+    }
+
+    function openAuthorsModal() {
+      const authors = ['হুমায়ূন আহমেদ', 'মুহম্মদ জাফর ইকবাল', 'আহমদ ছফা', 'সৈয়দ মুজতবা আলী', 'সৈয়দ ওয়ালীউল্লাহ', 'মাওলানা সাফিউর রহমান'];
+      openModal(`
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">Popular Authors</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${authors.map((a) => `
+            <button type="button" onclick="closeModal(); handleSearchInput('${escapeHtml(a)}');" class="p-3 rounded-xl border border-slate-200 hover:border-[#c8102e] text-left text-xs font-bold text-slate-800">
+              ✒ ${escapeHtml(a)}
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function toggleWishlist(productId) {
+      const idx = state.wishlist.indexOf(productId);
+      if (idx >= 0) {
+        state.wishlist.splice(idx, 1);
+        showToast('Removed from wishlist');
+      } else {
+        state.wishlist.push(productId);
+        showToast('Added to wishlist ♥');
+      }
+      persistSyncState('WISHLIST_UPDATED');
+      updateBadges();
+      if (!state.selectedProductId && !isBookViewActive()) renderProducts();
+    }
+
+    function addToCart(productId, qty = 1) {
+      const product = DEFAULT_PRODUCTS.find((p) => p.id === productId);
+      if (!product) return;
+      const existing = state.cart.find((c) => c.id === productId);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.cart.push({ id: product.id, title: product.title, price: product.price, qty });
+      }
+      persistSyncState('CART_UPDATED');
+      updateBadges();
+      showToast(`Added "${product.title}" to cart`);
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = state.cart.findIndex((c) => c.id === productId);
+      if (idx < 0) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      persistSyncState('CART_UPDATED');
+      updateBadges();
+      openCartModal();
+    }
+
+    function updateBadges() {
+      const cartBadge = document.getElementById('cart-badge');
+      const wishBadge = document.getElementById('wishlist-badge');
+      const authBtn = document.getElementById('auth-nav-btn');
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      if (cartBadge) cartBadge.textContent = String(totalItems);
+      if (wishBadge) {
+        wishBadge.textContent = String(state.wishlist.length);
+        wishBadge.classList.toggle('hidden', state.wishlist.length === 0);
+      }
+      if (authBtn) {
+        authBtn.textContent = state.activeCustomer ? `Hi, ${state.activeCustomer.name.split(' ')[0]}` : 'Login / Register';
+      }
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const body = document.getElementById('modal-body');
+      if (!backdrop || !body) return;
+      body.innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function openCartModal() {
+      if (!state.cart.length) {
+        openModal(`
+          <div class="text-center py-6 space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">Your Cart is Empty</h3>
+            <p class="text-xs text-slate-500">Add books, gadgets, or daily essentials to place an order in Bangladesh.</p>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-[#c8102e] text-white text-xs font-bold">Continue Shopping</button>
+          </div>
+        `);
+        return;
+      }
+
+      const subtotal = state.cart.reduce((s, item) => s + item.price * item.qty, 0);
+      openModal(`
+        <div class="space-y-4">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Checkout (Bangladesh ৳ BDT)</h3>
+          <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
+            ${state.cart.map((item) => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <div class="flex-1">
+                  <div class="font-bold text-slate-900">${escapeHtml(item.title)}</div>
+                  <div class="text-[#c8102e] font-extrabold">${formatBDT(item.price)} × ${item.qty}</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="updateCartQty('${escapeHtml(item.id)}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold">−</button>
+                  <span class="px-1.5 font-bold">${item.qty}</span>
+                  <button type="button" onclick="updateCartQty('${escapeHtml(item.id)}', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold">+</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <form onsubmit="submitBangladeshOrder(event)" class="space-y-3 text-xs border-t border-slate-200 pt-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input required name="customerName" value="${escapeHtml(state.activeCustomer ? state.activeCustomer.name : '')}" placeholder="Full Name" class="px-3 py-2 rounded-xl border border-slate-300" />
+              <input required name="phone" value="${escapeHtml(state.activeCustomer ? state.activeCustomer.phone : '')}" placeholder="Mobile Number (01XXXXXXXXX)" class="px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <input required name="address" placeholder="Full Delivery Address (House, Road, Thana, District)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select name="zone" id="checkout-zone" onchange="updateCheckoutSummary(${subtotal})" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="inside_dhaka">Inside Dhaka (৳70)</option>
+                <option value="outside_dhaka">Outside Dhaka (৳120)</option>
+              </select>
+              <select name="paymentMethod" id="checkout-payment" onchange="toggleMobileWalletFields(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="bKash">bKash (01870108221)</option>
+                <option value="Nagad">Nagad (01870108221)</option>
+                <option value="Rocket">Rocket (01870108221)</option>
+                <option value="Visa / Mastercard">Visa / Mastercard</option>
+                <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+              </select>
+            </div>
+            <!-- Card & Mobile Wallet Badge Strip -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="text-[11px] font-semibold text-slate-500 mr-1">Accepted:</span>
+              <span class="px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-[#1a1f71] font-extrabold italic text-[10px]">VISA</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-[9px] font-extrabold text-slate-800">
+                <span class="w-2 h-2 rounded-full bg-[#eb001b] inline-block"></span>
+                <span class="w-2 h-2 rounded-full bg-[#f79e1b] inline-block -ml-0.5 mr-1"></span>
+                Mastercard
+              </span>
+              <span class="px-1.5 py-0.5 rounded bg-[#e2136e]/10 text-[#e2136e] font-extrabold text-[9px]">bKash</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#f6921e]/10 text-[#f6921e] font-extrabold text-[9px]">Nagad</span>
+              <span class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-extrabold text-[9px]">Rocket</span>
+            </div>
+            <div id="wallet-fields" class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
+              <div class="text-[11px] font-bold text-[#c8102e]">
+                Send Money / Payment to: <span class="underline">${PAYMENT_NUMBER}</span> (Personal/Agent)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input name="senderNumber" placeholder="Your bKash/Nagad/Rocket No." class="px-3 py-1.5 rounded-lg border border-rose-200 bg-white" />
+                <input name="trxId" placeholder="Transaction ID (TrxID)" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-white" />
+              </div>
+            </div>
+            <div id="checkout-total-box" class="flex items-center justify-between font-extrabold text-sm text-slate-900 pt-1">
+              <span>Payable Total (incl. ৳70 delivery):</span>
+              <span class="text-[#c8102e]">${formatBDT(subtotal + 70)}</span>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#c8102e] hover:bg-[#a80c25] text-white font-extrabold text-xs sm:text-sm">
+              Confirm Order
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    function toggleMobileWalletFields(method) {
+      const box = document.getElementById('wallet-fields');
+      if (box) box.classList.toggle('hidden', method === 'Cash on Delivery');
+    }
+
+    function updateCheckoutSummary(subtotal) {
+      const zone = document.getElementById('checkout-zone')?.value || 'inside_dhaka';
+      const charge = zone === 'inside_dhaka' ? 70 : 120;
+      const box = document.getElementById('checkout-total-box');
+      if (box) {
+        box.innerHTML = `
+          <span>Payable Total (incl. ${formatBDT(charge)} delivery):</span>
+          <span class="text-[#c8102e]">${formatBDT(subtotal + charge)}</span>
+        `;
+      }
+    }
+
+    function submitBangladeshOrder(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const zone = fd.get('zone');
+      const deliveryCharge = zone === 'inside_dhaka' ? 70 : 120;
+      const subtotal = state.cart.reduce((s, item) => s + item.price * item.qty, 0);
+      const orderId = 'ORD-BD-' + Math.floor(1000 + Math.random() * 9000);
+      const newOrder = {
+        id: orderId,
+        customerName: String(fd.get('customerName') || '').trim(),
+        phone: String(fd.get('phone') || '').trim(),
+        address: String(fd.get('address') || '').trim(),
+        zone,
+        deliveryCharge,
+        paymentMethod: String(fd.get('paymentMethod') || 'Cash on Delivery'),
+        senderNumber: String(fd.get('senderNumber') || '').trim(),
+        trxId: String(fd.get('trxId') || '').trim(),
+        status: 'Order Placed',
+        total: subtotal + deliveryCharge,
+        createdAt: new Date().toISOString(),
+        items: [...state.cart]
+      };
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      persistSyncState('ORDER_PLACED');
+      updateBadges();
+      openModal(`
+        <div class="text-center py-4 space-y-3">
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xl flex items-center justify-center mx-auto">✓</div>
+          <h3 class="text-base font-extrabold text-slate-900">Order Confirmed!</h3>
+          <p class="text-xs text-slate-600">Your Tracking ID is <span class="font-extrabold text-[#c8102e]">${orderId}</span></p>
+          <p class="text-xs text-slate-500">Total Payable: ${formatBDT(newOrder.total)} via ${escapeHtml(newOrder.paymentMethod)}</p>
+          <button type="button" onclick="closeModal()" class="px-5 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold">Done</button>
+        </div>
+      `);
+    }
+
+    function openTrackOrderModal() {
+      openModal(`
+        <div class="space-y-4 text-xs">
+          <h3 class="text-base font-extrabold text-slate-900">Track Your Order</h3>
+          <div class="flex gap-2">
+            <input id="track-order-input" placeholder="Enter Order ID (e.g., ORD-BD-1001)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300" />
+            <button type="button" onclick="searchOrderTracking()" class="px-4 py-2 rounded-xl bg-[#c8102e] text-white font-bold">Track</button>
+          </div>
+          <div id="track-order-result" class="space-y-2">
+            ${state.orders.slice(0, 3).map((o) => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <div class="font-extrabold text-slate-900">${escapeHtml(o.id)}</div>
+                  <div class="text-slate-500">${escapeHtml(o.customerName)} • ${formatBDT(o.total)}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-rose-50 text-[#c8102e] font-bold">${escapeHtml(o.status)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function searchOrderTracking() {
+      const q = (document.getElementById('track-order-input')?.value || '').trim().toUpperCase();
+      const box = document.getElementById('track-order-result');
+      if (!box) return;
+      const found = state.orders.find((o) => o.id.toUpperCase() === q || o.phone === q);
+      if (!found) {
+        box.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 text-[#c8102e] font-bold">No order found for "${escapeHtml(q)}". Try ORD-BD-1001.</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="flex justify-between font-extrabold text-slate-900">
+            <span>${escapeHtml(found.id)}</span>
+            <span class="text-[#c8102e]">${escapeHtml(found.status)}</span>
+          </div>
+          <div class="text-slate-600">Customer: ${escapeHtml(found.customerName)} (${escapeHtml(found.phone)})</div>
+          <div class="text-slate-600">Address: ${escapeHtml(found.address)}</div>
+          <div class="text-slate-600">Payment: ${escapeHtml(found.paymentMethod)} • Total: ${formatBDT(found.total)}</div>
+        </div>
+      `;
+    }
+
+    function openReturnPolicyModal() {
+      openModal(`
+        <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+          <h3 class="text-base font-extrabold text-slate-900">30-Day Return & Refund Policy</h3>
+          <p>1. Customers across Bangladesh may request a return or exchange within <strong>30 days</strong> of delivery for damaged, defective, or incorrect items.</p>
+          <p>2. Books and electronics must be returned in original condition with invoice and packaging.</p>
+          <p>3. Refunds are processed within 3–5 working days via bKash, Nagad, Rocket, or bank transfer.</p>
+        </div>
+      `);
+    }
+
+    function openAuthModal() {
+      if (state.activeCustomer) {
+        openModal(`
+          <div class="space-y-3 text-xs">
+            <h3 class="text-base font-extrabold text-slate-900">Customer Account</h3>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-extrabold text-slate-900">${escapeHtml(state.activeCustomer.name)}</div>
+              <div class="text-slate-600">Phone: ${escapeHtml(state.activeCustomer.phone)}</div>
+              <div class="text-slate-600">Email: ${escapeHtml(state.activeCustomer.email || 'N/A')}</div>
+            </div>
+            <button type="button" onclick="logoutCustomer()" class="w-full py-2 rounded-xl bg-slate-950 text-white font-bold">Logout</button>
+          </div>
+        `);
+        return;
+      }
+      openModal(`
+        <div class="space-y-4 text-xs">
+          <h3 class="text-base font-extrabold text-slate-900">Customer Login / Registration</h3>
+          <form onsubmit="handleCustomerAuth(event)" class="space-y-2.5">
+            <input required name="name" placeholder="Full Name" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <input required name="phone" placeholder="Mobile Number (01XXXXXXXXX)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <input name="email" type="email" placeholder="Email Address (Optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#c8102e] text-white font-extrabold">Save & Continue</button>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleCustomerAuth(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const customer = {
+        id: 'CUST-' + Date.now(),
+        name: String(fd.get('name') || '').trim(),
+        phone: String(fd.get('phone') || '').trim(),
+        email: String(fd.get('email') || '').trim()
+      };
+      state.activeCustomer = customer;
+      const idx = state.customers.findIndex((c) => c.phone === customer.phone);
+      if (idx >= 0) state.customers[idx] = customer;
+      else state.customers.push(customer);
+      persistSyncState('CUSTOMER_REGISTERED');
+      updateBadges();
+      closeModal();
+      showToast(`Welcome, ${customer.name}!`);
+    }
+
+    function logoutCustomer() {
+      state.activeCustomer = null;
+      persistSyncState('CUSTOMER_LOGOUT');
+      updateBadges();
+      closeModal();
+      showToast('Logged out');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSyncState();
+      initSyncChannel();
+      renderHero();
+      syncPageView();
+      updateBadges();
+      setInterval(() => {
+        if (!state.selectedProductId && !isBookViewActive()) {
+          state.heroIndex = (state.heroIndex + 1) % HERO_SLIDES.length;
+          renderHero();
+        }
+      }, 5000);
+    });
+  </script>
 </body>
 </html>
