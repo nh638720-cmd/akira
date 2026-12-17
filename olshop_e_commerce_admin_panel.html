@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Olshop — E-Commerce Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif; background-color: #FFFFFF; color: #111827; }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+  <div id="app" class="min-h-screen flex bg-white">
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden"></div>
+
+    <!-- Olshop Light Gray Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-[#F7F8FA] border-r border-slate-200/80 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div class="px-5 pt-5 pb-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('dashboard')">
+          <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#2563EB] to-[#60A5FA] flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+          </div>
+          <span id="brand-name" class="font-bold text-base text-slate-900 tracking-tight">Olshop</span>
+        </div>
+        <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-200/60" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4 text-slate-600"></i>
+        </button>
+      </div>
+
+      <div class="px-4 py-2.5">
+        <button type="button" onclick="switchView('settings','roles')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-white hover:shadow-sm transition text-left">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0" id="admin-avatar">YW</div>
+            <div class="min-w-0">
+              <div id="admin-name" class="text-xs font-bold text-slate-900 truncate">Yoga Wibowo</div>
+              <div id="admin-role" class="text-[11px] text-slate-500 truncate">Admin 1</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto custom-scroll px-3 py-2 space-y-0.5 text-[13px]"></nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col bg-white">
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <h1 id="page-title" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="openProductDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition shadow-sm">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span id="quick-add-btn"></span>
+          </button>
+          <button type="button" id="lang-toggle-btn" onclick="toggleLanguage()" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-700 transition"></button>
+          <button type="button" onclick="toggleNotifications()" class="relative p-2 rounded-full hover:bg-slate-100 text-slate-600" aria-label="Notifications">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-600"></span>
+          </button>
+          <button type="button" onclick="switchView('buyer','chat')" class="p-2 rounded-full hover:bg-slate-100 text-slate-600" aria-label="Help">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="openLiveStorefrontPreview()" id="view-shop-btn" class="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 text-xs font-semibold text-slate-800 transition"></button>
+        </div>
+      </header>
+
+      <main id="main-content" class="flex-1 px-5 sm:px-8 py-5 space-y-5"></main>
+    </div>
+  </div>
+
+  <!-- Modal / Drawer Root -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4">
+    <div id="modal-card" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] overflow-y-auto custom-scroll p-5 sm:p-6"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400 shrink-0"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    const SYNC_KEY = 'olshop_store_sync_v1';
+    let syncChannel = null;
+    try { syncChannel = new BroadcastChannel('olshop_sync'); } catch (e) {}
+
+    const state = {
+      lang: 'en',
+      currentGroup: 'dashboard',
+      currentSub: 'overview',
+      openMenus: { product: true },
+      adSearch: '',
+      adFilterPlacement: 'All',
+      adSortCol: 'sale',
+      adSortDir: -1,
+      editingProductId: null,
+      tempImageDataUrl: '',
+      storeName: 'Akira Bangladesh',
+      storeNameBn: 'আকিরা বাংলাদেশ',
+      adminName: 'Yoga Wibowo',
+      adminNameBn: 'যোগা উইবোও',
+      walletBalance: 493500,
+      sellerScore: 125000,
+      apiConfig: {
+        websiteUrl: 'akira_storefront_connected.html',
+        webhookUrl: 'https://olshop-store.example.com/api/webhook',
+        apiKey: 'ol_live_774920a1f8c',
+        autoSync: true,
+        lastSync: 'Just now',
+        lastSyncBn: 'এইমাত্র'
+      },
+
+      couriers: [
+        { id: 'CR1', name: 'Steadfast Courier', nameBn: 'স্টেডফাস্ট কুরিয়ার', apiKey: 'sf_live_9021a', active: true, parcels: 124 },
+        { id: 'CR2', name: 'Pathao Courier', nameBn: 'পাঠাও কুরিয়ার', apiKey: 'pt_live_4418b', active: true, parcels: 68 },
+        { id: 'CR3', name: 'RedX Logistics', nameBn: 'রেডএক্স লজিস্টিকস', apiKey: 'rx_test_1190c', active: false, parcels: 18 }
+      ],
+
+      ads: [
+        { id: 'AD1', name: 'Chair Comfort', nameBn: 'চেয়ার কমফোর্ট', duration: 'Limitless time', durationBn: 'সীমাহীন সময়', placement: 'Search', placementBn: 'সার্চ', subPlace: 'Product', subPlaceBn: 'পণ্য', modal: 'Without limit', modalBn: 'সীমা ছাড়া', viewed: 2000, viewTrend: -80, clicked: 88, clickTrend: -80, ctr: '4.45%', ctrTrend: '+4.1%', cost: 1050, costTrend: '+8%', sale: 54000, saleTrend: '+60%', checked: false, icon: 'armchair', bg: 'bg-amber-50 text-amber-700' },
+        { id: 'AD2', name: 'Chair Labelis', nameBn: 'চেয়ার লেবেলিস', duration: 'Limitless time', durationBn: 'সীমাহীন সময়', placement: 'Search', placementBn: 'সার্চ', subPlace: 'Product', subPlaceBn: 'পণ্য', modal: 'Without limit', modalBn: 'সীমা ছাড়া', viewed: 170, viewTrend: 70, clicked: 180, clickTrend: 20, ctr: '4.45%', ctrTrend: '+6.1%', cost: 1500, costTrend: '-80%', sale: 8000, saleTrend: '-80%', checked: false, icon: 'sofa', bg: 'bg-blue-50 text-blue-700' },
+        { id: 'AD3', name: 'Classic Cotton Tee', nameBn: 'ক্লাসিক কটন টি-শার্ট', duration: '14 Days left', durationBn: '১৪ দিন বাকি', placement: 'Feed', placementBn: 'ফিড', subPlace: 'Banner', subPlaceBn: 'ব্যানার', modal: 'Daily ৳500', modalBn: 'দৈনিক ৳৫০০', viewed: 4820, viewTrend: 42, clicked: 312, clickTrend: 35, ctr: '6.47%', ctrTrend: '+12.4%', cost: 2400, costTrend: '+14%', sale: 86500, saleTrend: '+92%', checked: true, icon: 'shirt', bg: 'bg-emerald-50 text-emerald-700' }
+      ],
+
+      vouchers: [
+        { code: 'OLSHOP20', discount: '20% OFF', discountBn: '২০% ছাড়', minSpend: 1000, active: true },
+        { code: 'FREESHIP', discount: 'Free Delivery', discountBn: 'ফ্রি ডেলিভারি', minSpend: 500, active: true }
+      ],
+
+      campaigns: [
+        { id: 'CM1', name: 'Winter Mega Sale 2026', nameBn: 'উইন্টার মেগা সেল ২০২৬', commission: '2%', joined: true },
+        { id: 'CM2', name: '12.12 Flash Festival', nameBn: '১২.১২ ফ্ল্যাশ উৎসব', commission: '3%', joined: false }
+      ],
+
+      products: [
+        { id: 'P-101', name: 'Adhunik Bangla Rachanabali (Hardcover)', nameBn: 'আধুনিক বাংলা রচনাবলি (হার্ডকভার)', author: 'হুমায়ূন আহমেদ', code: 'AK-101', category: 'বই', bookSub: 'রচনাসমগ্র/সংকলন', brand: 'Akira Books', regularPrice: 800, price: 650, costPrice: 420, stock: 35, lowStock: 5, weight: '0.6', sizes: ['Standard'], colors: ['Hardcover'], desc: 'Hardcover collection by Humayun Ahmed.', descBn: 'হুমায়ূন আহমেদের হার্ডকভার রচনাবলি সংকলন।', tags: 'book, bangla', badge: 'Best Seller', rating: 4.9, accent: '#c8102e', status: 'Published', syncWeb: true, img: '', sold: 142 },
+        { id: 'P-102', name: '20,000mAh 22.5W Fast Charge Power Bank', nameBn: '২০,০০০mAh ২২.৫W ফাস্ট চার্জ পাওয়ার ব্যাংক', code: 'AK-102', category: 'Power Bank', brand: 'Akira Tech', regularPrice: 2500, price: 2150, costPrice: 1450, stock: 22, lowStock: 5, weight: '0.4', sizes: ['Standard'], colors: ['Black'], desc: '22.5W PD fast charging power bank.', descBn: '২২.৫ ওয়াট ফাস্ট চার্জিং পাওয়ার ব্যাংক।', tags: 'power bank, tech', badge: 'Fast Charge', rating: 4.8, status: 'Published', syncWeb: true, img: '', sold: 94 },
+        { id: 'P-103', name: 'Sirat-e-Rasul (Complete Volume)', nameBn: 'সিরাতে রাসুল ﷺ (সম্পূর্ণ খণ্ড)', author: 'মাওলানা সাফিউর রহমান', code: 'AK-103', category: 'সিরাতে রাসুল ﷺ', bookSub: 'ইতিহাস ও ঐতিহ্য', brand: 'Akira Books', regularPrice: 1200, price: 980, costPrice: 620, stock: 18, lowStock: 5, weight: '0.9', sizes: ['Standard'], colors: ['Hardcover'], desc: 'Complete Seerah volume.', descBn: 'সিরাতে রাসুল ﷺ সম্পূর্ণ খণ্ড।', tags: 'sirah, islamic book', badge: 'Best Seller', rating: 5.0, accent: '#047857', status: 'Published', syncWeb: true, img: '', sold: 165 },
+        { id: 'P-104', name: 'Smart AMOLED Fitness Watch', nameBn: 'স্মার্ট অ্যামোলেড ফিটনেস ওয়াচ', code: 'AK-104', category: 'Wearable Technologies', brand: 'Akira Tech', regularPrice: 4100, price: 3490, costPrice: 2300, stock: 15, lowStock: 5, weight: '0.2', sizes: ['Standard'], colors: ['Midnight'], desc: 'AMOLED display fitness smartwatch.', descBn: 'অ্যামোলেড ডিসপ্লে স্মার্ট ফিটনেস ওয়াচ।', tags: 'watch, wearable', badge: 'New', rating: 4.7, status: 'Published', syncWeb: true, img: '', sold: 61 },
+        { id: 'P-105', name: 'University Admission Preparation Guide', nameBn: 'বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি গাইড', author: 'শিক্ষা গবেষণা পরিষদ', code: 'AK-105', category: 'ভর্তি পরীক্ষার প্রস্তুতি', bookSub: 'প্রফেশনাল, জা...', brand: 'Akira Books', regularPrice: 650, price: 540, costPrice: 350, stock: 40, lowStock: 8, weight: '0.7', sizes: ['Standard'], colors: ['Paperback'], desc: 'Complete university admission prep guide.', descBn: 'সম্পূর্ণ বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি গাইড।', tags: 'admission, book', badge: 'New Released', rating: 4.8, accent: '#1d4ed8', status: 'Published', syncWeb: true, img: '', sold: 112 },
+        { id: 'P-106', name: 'Wireless ANC Studio Headphones', nameBn: 'ওয়্যারলেস এএনসি স্টুডিও হেডফোন', code: 'AK-106', category: 'Sound and Audio System', brand: 'Akira Audio', regularPrice: 3400, price: 2890, costPrice: 1900, stock: 12, lowStock: 4, weight: '0.5', sizes: ['Standard'], colors: ['Matte Black'], desc: 'Active noise cancelling wireless headphones.', descBn: 'অ্যাক্টিভ নয়েজ ক্যানসেলিং ওয়্যারলেস হেডফোন।', tags: 'audio, headphones', badge: 'Hot Deal', rating: 4.7, status: 'Published', syncWeb: true, img: '', sold: 78 },
+        { id: 'P-107', name: 'Premium Cotton Polo & Crew T-Shirt', nameBn: 'প্রিমিয়াম কটন পোলো ও ক্রু টি-শার্ট', code: 'AK-107', category: 'T-shirt', brand: 'Akira Fashion', regularPrice: 750, price: 590, costPrice: 340, stock: 50, lowStock: 10, weight: '0.25', sizes: ['M', 'L', 'XL'], colors: ['Black', 'White'], desc: 'Breathable premium cotton t-shirt.', descBn: 'আরামদায়ক প্রিমিয়াম কটন টি-শার্ট।', tags: 'tshirt, fashion', badge: 'Comfort', rating: 4.6, status: 'Published', syncWeb: true, img: '', sold: 210 },
+        { id: 'P-108', name: 'Digital Blood Pressure Monitor', nameBn: 'ডিজিটাল ব্লাড প্রেশার মনিটর', code: 'AK-108', category: 'Medical Devices & Accessories', brand: 'Akira Care', regularPrice: 2200, price: 1850, costPrice: 1200, stock: 20, lowStock: 5, weight: '0.4', sizes: ['Standard'], colors: ['White'], desc: 'Accurate automatic digital BP monitor.', descBn: 'নির্ভুল অটোমেটিক ডিজিটাল বিপি মনিটর।', tags: 'medical, bp', badge: 'Verified', rating: 4.9, status: 'Published', syncWeb: true, img: '', sold: 49 },
+        { id: 'B-201', name: 'Kids Story & Science Collection', nameBn: 'শিশু-কিশোর গল্প ও বিজ্ঞান সমগ্র', author: 'মুহম্মদ জাফর ইকবাল', code: 'AK-201', category: 'বই', bookSub: 'শিশু-কিশোর বই', brand: 'Akira Books', regularPrice: 525, price: 420, costPrice: 280, stock: 28, lowStock: 5, weight: '0.4', sizes: ['Standard'], colors: ['Paperback'], desc: 'Youth science fiction & stories.', descBn: 'কিশোর গল্প ও বিজ্ঞান সমগ্র।', tags: 'book, kids', badge: 'Best Seller', rating: 4.9, accent: '#ea580c', status: 'Published', syncWeb: true, img: '', sold: 88 },
+        { id: 'B-202', name: 'Misir Ali Collection & Mystery Tales', nameBn: 'মিসির আলি সমগ্র ও রহস্য কাহিনী', author: 'হুমায়ূন আহমেদ', code: 'AK-202', category: 'বই', bookSub: 'রহস্য, গোয়েন্দা...', brand: 'Akira Books', regularPrice: 700, price: 560, costPrice: 360, stock: 24, lowStock: 5, weight: '0.5', sizes: ['Standard'], colors: ['Hardcover'], desc: 'Classic psychological mystery collection.', descBn: 'মিসির আলি সমগ্র ও রহস্য কাহিনী।', tags: 'book, mystery', badge: 'Best Seller', rating: 4.9, accent: '#334155', status: 'Published', syncWeb: true, img: '', sold: 102 },
+        { id: 'B-203', name: 'Seven Tales of History & Heritage', nameBn: 'ইতিহাস ও ঐতিহ্যের সাতকাহন', author: 'আবুল মোমেন', code: 'AK-203', category: 'বই', bookSub: 'ইতিহাস ও ঐতিহ্য', brand: 'Akira Books', regularPrice: 600, price: 480, costPrice: 310, stock: 19, lowStock: 5, weight: '0.4', sizes: ['Standard'], colors: ['Hardcover'], desc: 'History & heritage anthology.', descBn: 'ইতিহাস ও ঐতিহ্যের সাতকাহন।', tags: 'book, history', badge: 'New Released', rating: 4.8, accent: '#b45309', status: 'Published', syncWeb: true, img: '', sold: 44 },
+        { id: 'B-204', name: 'Selected Short Stories & Novels', nameBn: 'ছোটগল্প ও উপন্যাসের নির্বাচিত সংকলন', author: 'সৈয়দ ওয়ালীউল্লাহ', code: 'AK-204', category: 'বই', bookSub: 'গল্প', brand: 'Akira Books', regularPrice: 480, price: 390, costPrice: 250, stock: 31, lowStock: 5, weight: '0.35', sizes: ['Standard'], colors: ['Paperback'], desc: 'Classic Bengali short stories.', descBn: 'ছোটগল্প ও উপন্যাসের নির্বাচিত সংকলন।', tags: 'book, story', badge: 'Best Seller', rating: 4.8, accent: '#6d28d9', status: 'Published', syncWeb: true, img: '', sold: 57 },
+        { id: 'B-205', name: 'Essays & Modern Thought', nameBn: 'প্রবন্ধ ও আধুনিক চিন্তাভাবনা', author: 'আহমদ ছফা', code: 'AK-205', category: 'বই', bookSub: 'প্রবন্ধ', brand: 'Akira Books', regularPrice: 550, price: 450, costPrice: 290, stock: 16, lowStock: 5, weight: '0.35', sizes: ['Standard'], colors: ['Paperback'], desc: 'Thought-provoking modern essays.', descBn: 'প্রবন্ধ ও আধুনিক চিন্তাভাবনা।', tags: 'book, essay', badge: 'New Released', rating: 4.7, accent: '#0f766e', status: 'Published', syncWeb: true, img: '', sold: 36 },
+        { id: 'B-206', name: 'Best World Literature Translations', nameBn: 'বিশ্বসাহিত্যের সেরা অনুবাদ সিরিজ', author: 'খসরু চৌধুরী', code: 'AK-206', category: 'বই', bookSub: 'অনুবাদ', brand: 'Akira Books', regularPrice: 640, price: 510, costPrice: 330, stock: 21, lowStock: 5, weight: '0.4', sizes: ['Standard'], colors: ['Paperback'], desc: 'World literature translated into Bangla.', descBn: 'বিশ্বসাহিত্যের সেরা অনুবাদ সিরিজ।', tags: 'book, translation', badge: 'New Released', rating: 4.8, accent: '#be123c', status: 'Published', syncWeb: true, img: '', sold: 41 },
+        { id: 'B-207', name: 'Travelogues & Overseas Diaries', nameBn: 'ভ্রমণ ও প্রবাসের দিনলিপি', author: 'সৈয়দ মুজতবা আলী', code: 'AK-207', category: 'বই', bookSub: 'ভ্রমণ ও প্রবাস', brand: 'Akira Books', regularPrice: 450, price: 360, costPrice: 230, stock: 27, lowStock: 5, weight: '0.3', sizes: ['Standard'], colors: ['Paperback'], desc: 'Travel essays and diaries.', descBn: 'ভ্রমণ ও প্রবাসের দিনলিপি।', tags: 'book, travel', badge: 'Best Seller', rating: 4.9, accent: '#0369a1', status: 'Published', syncWeb: true, img: '', sold: 66 },
+        { id: 'B-208', name: 'Liberation War Documents & Memoirs', nameBn: 'মুক্তিযুদ্ধের দলিল ও স্মৃতিকথা', author: 'রশিদ হায়দার', code: 'AK-208', category: 'বই', bookSub: 'মুক্তিযুদ্ধ', brand: 'Akira Books', regularPrice: 750, price: 620, costPrice: 400, stock: 14, lowStock: 4, weight: '0.6', sizes: ['Standard'], colors: ['Hardcover'], desc: 'Historical documents and memoirs.', descBn: 'মুক্তিযুদ্ধের দলিল ও স্মৃতিকথা।', tags: 'book, liberation war', badge: 'Best Seller', rating: 5.0, accent: '#991b1b', status: 'Published', syncWeb: true, img: '', sold: 73 }
+      ],
+
+      orders: [
+        { id: 'ORD-8821', customer: 'Nadia Rahman', customerBn: 'নাদিয়া রহমান', item: 'Chair Comfort (x1)', itemBn: 'চেয়ার কমফোর্ট (১টি)', courier: 'Steadfast', courierBn: 'স্টেডফাস্ট', total: 4500, payment: 'Paid', status: 'Processing', date: '16 Dec 2026', dateBn: '১৬ ডিসে ২০২৬' },
+        { id: 'ORD-8822', customer: 'Tariq Hasan', customerBn: 'তারিক হাসান', item: 'Classic Cotton Tee (x3)', itemBn: 'ক্লাসিক কটন টি-শার্ট (৩টি)', courier: 'Pathao', courierBn: 'পাঠাও', total: 1950, payment: 'Not yet paid', status: 'Processing', date: '16 Dec 2026', dateBn: '১৬ ডিসে ২০২৬' },
+        { id: 'ORD-8823', customer: 'Maya Lin', customerBn: 'মায়া লিন', item: 'Chair Labelis (x2)', itemBn: 'চেয়ার লেবেলিস (২টি)', courier: 'RedX', courierBn: 'রেডএক্স', total: 6400, payment: 'Paid', status: 'Processed', date: '15 Dec 2026', dateBn: '১৫ ডিসে ২০২৬' },
+        { id: 'ORD-8824', customer: 'Arif Chowdhury', customerBn: 'আরিফ চৌধুরী', item: 'Smart Watch Pro', itemBn: 'স্মার্ট ওয়াচ প্রো', courier: 'Steadfast', courierBn: 'স্টেডফাস্ট', total: 3490, payment: 'Paid', status: 'Return', date: '14 Dec 2026', dateBn: '১৪ ডিসে ২০২৬' },
+        { id: 'ORD-8825', customer: 'Sadia Islam', customerBn: 'সাদিয়া ইসলাম', item: 'Classic Cotton Tee', itemBn: 'ক্লাসিক কটন টি-শার্ট', courier: 'Pathao', courierBn: 'পাঠাও', total: 650, payment: 'Not yet paid', status: 'Cancelation', date: '14 Dec 2026', dateBn: '১৪ ডিসে ২০২৬' }
+      ],
+
+      purchases: [
+        { id: 'PO-401', supplier: 'Dhaka Timber Works', supplierBn: 'ঢাকা টিম্বার ওয়ার্কস', productId: 'P101', qty: 20, items: 'Chair Comfort (20 pcs)', itemsBn: 'চেয়ার কমফোর্ট (২০ পিস)', total: 58000, status: 'Received' },
+        { id: 'PO-402', supplier: 'Apex Knitwear Ltd.', supplierBn: 'অ্যাপেক্স নিটওয়্যার লি.', productId: 'P103', qty: 50, items: 'Classic Cotton Tee (50 pcs)', itemsBn: 'ক্লাসিক কটন টি-শার্ট (৫০ পিস)', total: 19500, status: 'In Transit' }
+      ],
+
+      payouts: [
+        { id: 'FIN-101', method: 'bKash Merchant', methodBn: 'বিকাশ মার্চেন্ট', account: '017**-***412', amount: 145000, status: 'Settled' },
+        { id: 'FIN-102', method: 'City Bank PLC', methodBn: 'সিটি ব্যাংক পিএলসি', account: 'AC-8821****09', amount: 280000, status: 'Processing' },
+        { id: 'FIN-103', method: 'Nagad Merchant', methodBn: 'নগদ মার্চেন্ট', account: '018**-***901', amount: 68500, status: 'Settled' }
+      ],
+
+      missions: [
+        { id: 'MS1', title: 'Sync 4+ Products to Main Website', titleBn: 'মূল ওয়েবসাইটে ৪+ পণ্য সিঙ্ক করুন', reward: 500, claimed: false },
+        { id: 'MS2', title: 'Reply to all Buyer Messages', titleBn: 'সব ক্রেতার বার্তার উত্তর দিন', reward: 300, claimed: false }
+      ],
+
+      messages: [
+        { id: 'M1', buyer: 'Nadia Rahman', buyerBn: 'নাদিয়া রহমান', msg: 'When will my Chair Comfort be dispatched?', msgBn: 'আমার চেয়ার কমফোর্ট কখন ডেলিভারি হবে?', replyText: '', replied: false },
+        { id: 'M2', buyer: 'Tariq Hasan', buyerBn: 'তারিক হাসান', msg: 'Can I change my t-shirt size from M to L?', msgBn: 'আমি কি টি-শার্টের সাইজ এম থেকে এল করতে পারি?', replyText: 'Updated to L!', replied: true }
+      ],
+
+      admins: [
+        { name: 'Yoga Wibowo', nameBn: 'যোগা উইবোও', role: 'Super Admin', roleBn: 'সুপার অ্যাডমিন', perms: ['Products','Orders','Finance'], active: true },
+        { name: 'Nadia Karim', nameBn: 'নাদিয়া করিম', role: 'Order Manager', roleBn: 'অর্ডার ম্যানেজার', perms: ['Orders'], active: true }
+      ]
+    };
+
+    const L = {
+      en: {
+        brand: 'Olshop', adminRole: 'Admin 1', adminInit: 'YW',
+        dashboard: 'Dashboard', quickAdd: 'Add Product', langBtn: 'BN', viewShop: 'View Shop',
+        promoTitle: 'The easiest way to increase sales up to 22 times.',
+        promoSub: 'Unleash the power of this sales tactic and increase your revenue by 22 times',
+        getStarted: 'Get Started',
+        delivery: 'Delivery', processing: 'Processing', processed: 'Processed',
+        payment: 'Payment', notYetPaid: 'Not yet paid', promo: 'Promo',
+        product: 'Product', productBlock: 'Product block', soldOut: 'Sold out',
+        response: 'Response', cancelation: 'Cancelation', returnWord: 'Return',
+        selling: 'Selling', avgScore: '(125K avg. score)',
+        totalVisitor: 'Total Visitor', productSeen: 'Product Seen', order: 'Order', convRate: 'Conversion Rate',
+        vsYesterday: 'vs yesterday',
+        allAds: 'All Ads listings', search: 'Search', chooseCriteria: 'Choose Criteria',
+        allCol: 'All', modalCol: 'Modal', viewedCol: 'Viewed', clickedCol: 'Clicked', ctrCol: 'Click Present', costCol: 'Cost', saleCol: 'Sale',
+        searchOpt: 'Search', feedOpt: 'Feed',
+        printLabel: 'Print Label', exportCsv: 'Export CSV Report', addPo: '+ New Purchase Order',
+        withdrawBtn: 'Withdraw (৳)', replyBtn: 'Reply', repliedDone: 'Replied ✓',
+        autoSyncLabel: 'Auto-sync changes via Local Bridge + Webhook',
+        buyNow: 'Buy Now', storePreviewTitle: 'Live Storefront Preview (Connected)', storePreviewSub: 'Click Buy Now on any product to send a live order straight into your Admin Panel.',
+        createVoucher: '+ Create Voucher', joinCampaign: 'Join', joinedCampaign: 'Joined ✓',
+        claimReward: 'Claim +', claimed: 'Claimed ✓', receiveStock: 'Mark Received & Add Stock',
+        addAdminBtn: '+ Add Admin', active: 'Active', paused: 'Paused',
+        menus: [
+          { id: 'delivery', label: 'Delivery', icon: 'truck', subs: [
+            { id: 'processing', label: 'Processing' }, { id: 'processed', label: 'Processed' },
+            { id: 'couriers', label: 'Courier Partners' }, { id: 'labels', label: 'Shipping Labels' }
+          ]},
+          { id: 'order', label: 'Order', icon: 'file-text', subs: [
+            { id: 'all', label: 'All Orders' }, { id: 'unpaid', label: 'Unpaid Orders' },
+            { id: 'cancel', label: 'Cancelation' }, { id: 'return', label: 'Return / Refund' }
+          ]},
+          { id: 'product', label: 'Product', icon: 'shopping-basket', subs: [
+            { id: 'all', label: 'All Products' }, { id: 'add', label: 'Add Full Product' },
+            { id: 'soldout', label: 'Sold Out' }, { id: 'blocked', label: 'Product Block' }
+          ]},
+          { id: 'promotion', label: 'My Promotion', icon: 'tag', subs: [
+            { id: 'ads', label: 'Ads Listings' }, { id: 'flash', label: 'Flash Sale & Vouchers' }
+          ]},
+          { id: 'purchase', label: 'Purchase Manage', icon: 'boxes', subs: [
+            { id: 'po', label: 'Purchase Orders' }, { id: 'suppliers', label: 'Suppliers & Stock In' }
+          ]},
+          { id: 'finance', label: 'Finance', icon: 'wallet', subs: [
+            { id: 'balance', label: 'Balance & Payouts' }, { id: 'accounts', label: 'Bank / bKash / Nagad' }
+          ]},
+          { id: 'data', label: 'Data', icon: 'bar-chart-2', subs: [
+            { id: 'analytics', label: 'Traffic & Sales Data' }, { id: 'export', label: 'Export Reports' }
+          ]},
+          { id: 'seller', label: 'Seller Development', icon: 'award', subs: [
+            { id: 'score', label: 'Store Score (125K)' }, { id: 'missions', label: 'Growth Missions' }
+          ]},
+          { id: 'program', label: 'Sales Program', icon: 'shield-check', subs: [
+            { id: 'campaigns', label: 'Mega Campaigns' }, { id: 'affiliate', label: 'Affiliate & Reseller' }
+          ]},
+          { id: 'buyer', label: 'Buyer Services', icon: 'message-circle', subs: [
+            { id: 'chat', label: 'Buyer Messages' }, { id: 'reviews', label: 'Reviews & Disputes' }
+          ]},
+          { id: 'shop', label: 'Shop', icon: 'store', subs: [
+            { id: 'profile', label: 'Shop Profile' }, { id: 'sync', label: 'Website Sync & API' }
+          ]},
+          { id: 'settings', label: 'Settings', icon: 'settings', subs: [
+            { id: 'general', label: 'General & Currency (৳)' }, { id: 'roles', label: 'Admin & Permissions' }
+          ]}
+        ],
+        addNewProd: 'Add / Edit Complete Product', prodTitleEn: 'Product Name (English)', prodTitleBn: 'Product Name (Bengali)',
+        skuLabel: 'SKU / Barcode', autoGen: 'Auto', category: 'Category', brandLabel: 'Brand',
+        regPriceLabel: 'Regular Price (৳)', salePriceLabel: 'Sale Price (৳)', costPriceLabel: 'Cost Price (৳)',
+        stockQtyLabel: 'Stock Quantity', lowStockLabel: 'Low Stock Alert', weightLabel: 'Weight (kg)',
+        variantsSizes: 'Sizes', variantsColors: 'Colors (comma separated)', prodImageLabel: 'Product Image Upload', chooseFile: 'Upload image',
+        prodDescLabel: 'Description', tagsLabel: 'SEO Tags', statusLabel: 'Status', syncWebLabel: 'Sync to Main Website immediately',
+        cancel: 'Cancel', saveProd: 'Save & Sync Product',
+        syncHubTitle: 'Main Website Integration & Data Exchange', syncHubSub: 'Exchange live products, stock, and orders with your storefront.',
+        webUrlLabel: 'Main Website URL', webhookUrlLabel: 'Webhook Endpoint', apiKeyLabel: 'API Secret Key',
+        syncNowBtn: 'Sync Catalog Now', testOrderBtn: 'Simulate Website Order', exportJsonBtn: 'Export JSON', importJsonBtn: 'Import JSON',
+        downloadSdkBtn: 'Download Connector JS', copyCode: 'Copy Code',
+        notifTitle: 'Notifications', close: 'Close',
+        notif1: 'Order #ORD-8821 is ready for Steadfast pickup', notif2: 'Chair Labelis is Sold Out (0 stock)', notif3: 'Your Selling Score reached 125K (+25.02%)'
+      },
+      bn: {
+        brand: 'অলশপ', adminRole: 'অ্যাডমিন ১', adminInit: 'যো',
+        dashboard: 'ড্যাশবোর্ড', quickAdd: 'পণ্য যোগ করুন', langBtn: 'ইংরেজি', viewShop: 'দোকান দেখুন',
+        promoTitle: 'বিক্রি ২২ গুণ পর্যন্ত বাড়ানোর সবচেয়ে সহজ উপায়।',
+        promoSub: 'এই সেলস কৌশলের শক্তি ব্যবহার করুন এবং আপনার আয় ২২ গুণ পর্যন্ত বাড়ান',
+        getStarted: 'শুরু করুন',
+        delivery: 'ডেলিভারি', processing: 'প্রক্রিয়াধীন', processed: 'সম্পন্ন',
+        payment: 'পেমেন্ট', notYetPaid: 'অপরিশোধিত', promo: 'প্রোমো',
+        product: 'পণ্য', productBlock: 'ব্লক পণ্য', soldOut: 'স্টক শেষ',
+        response: 'প্রতিক্রিয়া', cancelation: 'বাতিল', returnWord: 'রিটার্ন',
+        selling: 'বিক্রি', avgScore: '(১২৫কে গড় স্কোর)',
+        totalVisitor: 'মোট ভিজিটর', productSeen: 'পণ্য দেখা হয়েছে', order: 'অর্ডার', convRate: 'রূপান্তর হার',
+        vsYesterday: 'গতকালের তুলনায়',
+        allAds: 'সব বিজ্ঞাপন তালিকা', search: 'অনুসন্ধান', chooseCriteria: 'ফিল্টার বাছুন',
+        allCol: 'সব', modalCol: 'মডাল', viewedCol: 'দেখা', clickedCol: 'ক্লিক', ctrCol: 'ক্লিক হার', costCol: 'খরচ', saleCol: 'বিক্রি',
+        searchOpt: 'সার্চ', feedOpt: 'ফিড',
+        printLabel: 'লেবেল প্রিন্ট', exportCsv: 'সিএসভি রিপোর্ট এক্সপোর্ট', addPo: '+ নতুন ক্রয় অর্ডার',
+        withdrawBtn: 'টাকা তুলুন (৳)', replyBtn: 'উত্তর দিন', repliedDone: 'উত্তর দেওয়া হয়েছে ✓',
+        autoSyncLabel: 'লোকাল ব্রিজ ও ওয়েবহুকের মাধ্যমে স্বয়ংক্রিয় সিঙ্ক চালু রাখুন',
+        buyNow: 'এখনই কিনুন', storePreviewTitle: 'লাইভ স্টোরফ্রন্ট প্রিভিউ (সংযুক্ত)', storePreviewSub: 'যেকোনো পণ্যে ক্লিক করে সরাসরি আপনার অ্যাডমিন প্যানেলে অর্ডার পাঠান।',
+        createVoucher: '+ ভাউচার তৈরি', joinCampaign: 'যোগ দিন', joinedCampaign: 'যুক্ত ✓',
+        claimReward: 'সংগ্রহ +', claimed: 'সংগৃহীত ✓', receiveStock: 'রিসিভ ও স্টক যোগ করুন',
+        addAdminBtn: '+ নতুন অ্যাডমিন', active: 'সক্রিয়', paused: 'বিরতিতে',
+        menus: [
+          { id: 'delivery', label: 'ডেলিভারি', icon: 'truck', subs: [
+            { id: 'processing', label: 'প্রক্রিয়াধীন' }, { id: 'processed', label: 'প্রেরিত' },
+            { id: 'couriers', label: 'কুরিয়ার পার্টনার' }, { id: 'labels', label: 'শিপিং লেবেল' }
+          ]},
+          { id: 'order', label: 'অর্ডার', icon: 'file-text', subs: [
+            { id: 'all', label: 'সব অর্ডার' }, { id: 'unpaid', label: 'অপরিশোধিত অর্ডার' },
+            { id: 'cancel', label: 'বাতিল' }, { id: 'return', label: 'রিটার্ন ও রিফান্ড' }
+          ]},
+          { id: 'product', label: 'পণ্য', icon: 'shopping-basket', subs: [
+            { id: 'all', label: 'সব পণ্য' }, { id: 'add', label: 'পূর্ণাঙ্গ পণ্য যোগ' },
+            { id: 'soldout', label: 'স্টক শেষ' }, { id: 'blocked', label: 'ব্লক পণ্য' }
+          ]},
+          { id: 'promotion', label: 'আমার প্রচারণা', icon: 'tag', subs: [
+            { id: 'ads', label: 'বিজ্ঞাপন তালিকা' }, { id: 'flash', label: 'ফ্ল্যাশ সেল ও ভাউচার' }
+          ]},
+          { id: 'purchase', label: 'ক্রয় ব্যবস্থাপনা', icon: 'boxes', subs: [
+            { id: 'po', label: 'ক্রয় অর্ডার' }, { id: 'suppliers', label: 'সাপ্লায়ার ও স্টক' }
+          ]},
+          { id: 'finance', label: 'অর্থ ও হিসাব', icon: 'wallet', subs: [
+            { id: 'balance', label: 'ব্যালেন্স ও পে-আউট' }, { id: 'accounts', label: 'ব্যাংক / বিকাশ / নগদ' }
+          ]},
+          { id: 'data', label: 'ডেটা ও পরিসংখ্যান', icon: 'bar-chart-2', subs: [
+            { id: 'analytics', label: 'ট্র্যাফিক ও বিক্রি ডেটা' }, { id: 'export', label: 'রিপোর্ট এক্সপোর্ট' }
+          ]},
+          { id: 'seller', label: 'বিক্রেতা উন্নয়ন', icon: 'award', subs: [
+            { id: 'score', label: 'স্টোর স্কোর (১২৫কে)' }, { id: 'missions', label: 'গ্রোথ মিশন' }
+          ]},
+          { id: 'program', label: 'বিক্রয় প্রোগ্রাম', icon: 'shield-check', subs: [
+            { id: 'campaigns', label: 'মেগা ক্যাম্পেইন' }, { id: 'affiliate', label: 'অ্যাফিলিয়েট ও রিসেলার' }
+          ]},
+          { id: 'buyer', label: 'ক্রেতা সেবা', icon: 'message-circle', subs: [
+            { id: 'chat', label: 'ক্রেতার বার্তা' }, { id: 'reviews', label: 'রিভিউ ও অভিযোগ' }
+          ]},
+          { id: 'shop', label: 'দোকান', icon: 'store', subs: [
+            { id: 'profile', label: 'দোকানের প্রোফাইল' }, { id: 'sync', label: 'ওয়েবসাইট সংযোগ ও এপিআই' }
+          ]},
+          { id: 'settings', label: 'সেটিংস', icon: 'settings', subs: [
+            { id: 'general', label: 'সাধারণ ও মুদ্রা (৳)' }, { id: 'roles', label: 'অ্যাডমিন ও অনুমতি' }
+          ]}
+        ],
+        addNewProd: 'পূর্ণাঙ্গ পণ্য যোগ / সম্পাদনা করুন', prodTitleEn: 'পণ্যের নাম (প্রথম)', prodTitleBn: 'পণ্যের নাম (বাংলা)',
+        skuLabel: 'কোড / বারকোড', autoGen: 'অটো', category: 'ক্যাটাগরি', brandLabel: 'ব্র্যান্ড',
+        regPriceLabel: 'নিয়মিত মূল্য (৳)', salePriceLabel: 'বিক্রয় মূল্য (৳)', costPriceLabel: 'ক্রয় মূল্য (৳)',
+        stockQtyLabel: 'মজুদ পরিমাণ', lowStockLabel: 'কম স্টক সতর্কতা', weightLabel: 'ওজন (কেজি)',
+        variantsSizes: 'সাইজ', variantsColors: 'রঙ (কমা দিয়ে)', prodImageLabel: 'পণ্যের ছবি আপলোড', chooseFile: 'ছবি দিন',
+        prodDescLabel: 'বিবরণ', tagsLabel: 'সার্চ ট্যাগ', statusLabel: 'অবস্থা', syncWebLabel: 'মূল ওয়েবসাইটে সাথে সাথে সিঙ্ক করুন',
+        cancel: 'বাতিল', saveProd: 'পণ্য সংরক্ষণ ও সিঙ্ক',
+        syncHubTitle: 'মূল ওয়েবসাইট সংযোগ ও ডেটা আদান-প্রদান', syncHubSub: 'আপনার মূল ওয়েবসাইটের সাথে পণ্য, স্টক এবং অর্ডারের দ্বিমুখী সিঙ্ক।',
+        webUrlLabel: 'মূল ওয়েবসাইটের ঠিকানা', webhookUrlLabel: 'ওয়েবহুক এন্ডপয়েন্ট', apiKeyLabel: 'এপিআই সিক্রেট কী',
+        syncNowBtn: 'এখনই ক্যাটালগ সিঙ্ক করুন', testOrderBtn: 'ওয়েবসাইট থেকে অর্ডার আনুন', exportJsonBtn: 'জেসন এক্সপোর্ট', importJsonBtn: 'জেসন ইমপোর্ট',
+        downloadSdkBtn: 'কানেক্টর জেএস ডাউনলোড', copyCode: 'কোড কপি করুন',
+        notifTitle: 'নোটিফিকেশন', close: 'বন্ধ করুন',
+        notif1: 'অর্ডার #৮৮২১ স্টেডফাস্ট পিকআপের জন্য প্রস্তুত', notif2: 'চেয়ার লেবেলিস-এর স্টক শেষ (০ টি)', notif3: 'আপনার সেলিং স্কোর ১২৫কে পৌঁছেছে (+২৫.০২%)'
+      }
+    };
+
+    const MAP_BN = { 'Furniture':'আসবাবপত্র', 'Apparel':'পোশাক', 'Electronics':'ইলেকট্রনিক্স', 'Published':'প্রকাশিত', 'Blocked':'ব্লকড', 'Draft':'খসড়া', 'Paid':'পরিশোধিত', 'Not yet paid':'অপরিশোধিত', 'Processing':'প্রক্রিয়াধীন', 'Processed':'সম্পন্ন', 'Return':'রিটার্ন', 'Cancelation':'বাতিল', 'Received':'গৃহীত', 'In Transit':'পথে আছে', 'Settled':'নিষ্পন্ন' };
+    function t(k) { return L[state.lang][k] || k; }
+    function n(val) { const s = String(val); return state.lang === 'en' ? s : s.replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]); }
+    function money(v) { return '৳' + n(Math.round(Number(v)).toLocaleString('en-IN')); }
+    function f(obj, key) { return state.lang === 'bn' ? (obj[key + 'Bn'] || obj[key]) : obj[key]; }
+    function trVal(v) { return state.lang === 'bn' ? (MAP_BN[v] || v) : v; }
+
+    state.customers = state.customers || [];
+    state.subscribers = state.subscribers || [];
+    state.storeConfig = state.storeConfig || {
+      paymentNumber: '01870108221',
+      dhakaCharge: 70,
+      outsideDhakaCharge: 120
+    };
+    const AKIRA_CATEGORIES_32 = ['বই','Electronics','সিরাতে রাসুল ﷺ','Ebook','Beauty & Health','Audiobook','ভর্তি পরীক্ষার প্রস্তুতি','Stationery','Gift Voucher','Groceries','Science Kit','Islamic','Mother, Baby & Kids','Sound and Audio System','Wearable Technologies','Power Bank','Appliances','Medical Devices & Accessories','Phone, Tab and Accessories','পশ্চিমবঙ্গের বই','Kitchen & Dining','Automotive & Motors','Fashion','Tools, DIY & Outdoor','Computer Component','Bedding & Bath','Furniture & Decor','Food Products','Sports & Outdoors','Bags','Travel Accessories','T-shirt','Furniture','Apparel'];
+    state.connectedStatus = { online: false, peer: 'Akira Storefront', lastHeartbeat: null };
+
+
+    const DEFAULT_API_BASE = (location.protocol.startsWith('http') && location.host) ? `${location.origin}/api` : 'http://localhost:4000/api';
+    state.apiConfig.apiBaseUrl = state.apiConfig.apiBaseUrl || DEFAULT_API_BASE;
+    state.apiOnline = false;
+
+    async function apiRequest(path, method = 'GET', body = null) {
+      const base = (state.apiConfig.apiBaseUrl || DEFAULT_API_BASE).replace(/\/+$/, '');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2200);
+      try {
+        const res = await fetch(`${base}${path}`, {
+          method,
+          headers: { 'Content-Type': 'application/json', 'X-API-Key': state.apiConfig.apiKey || '' },
+          body: body ? JSON.stringify(body) : undefined,
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        state.apiOnline = true;
+        return data;
+      } catch (e) {
+        clearTimeout(timer);
+        state.apiOnline = false;
+        return null;
+      }
+    }
+
+    async function checkApiHealth(notify = false) {
+      const data = await apiRequest('/health', 'GET');
+      if (data && data.ok) {
+        state.apiOnline = true;
+        state.connectedStatus.online = true;
+        state.connectedStatus.lastHeartbeat = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        if (notify) showToast(state.lang==='bn' ? 'রিয়েল REST API সার্ভার লাইভ কানেক্টেড!' : 'Live REST API server connected!');
+        await pullFromApiServer();
+      } else {
+        state.apiOnline = false;
+        if (notify) showToast(state.lang==='bn' ? 'API সার্ভার বন্ধ (লোকাল ব্রিজ চালু আছে)' : 'API offline — using local bridge fallback');
+      }
+      if (state.currentGroup === 'shop') { renderMainContent(); lucide.createIcons(); }
+    }
+
+    async function pullFromApiServer() {
+      const data = await apiRequest('/sync', 'GET');
+      if (!data || !data.ok) return false;
+      if (Array.isArray(data.products) && data.products.length) {
+        data.products.forEach(ap => {
+          const i = state.products.findIndex(p => p.id === ap.id);
+          if (i >= 0) state.products[i] = { ...state.products[i], ...ap };
+          else state.products.unshift(ap);
+        });
+      }
+      if (Array.isArray(data.orders)) mergeOrdersIntoAdmin(data.orders);
+      if (Array.isArray(data.customers)) state.customers = data.customers;
+      if (Array.isArray(data.subscribers)) state.subscribers = data.subscribers;
+      if (Array.isArray(data.messages)) {
+        data.messages.forEach(em => {
+          const idx = state.messages.findIndex(m => m.id === em.id);
+          if (idx === -1) state.messages.unshift(em);
+          else state.messages[idx] = { ...state.messages[idx], ...em };
+        });
+      }
+      if (data.storeConfig) state.storeConfig = { ...state.storeConfig, ...data.storeConfig };
+      render();
+      return true;
+    }
+
+    function pushProductToApi(item) {
+      apiRequest('/products', 'POST', item);
+    }
+    function deleteProductFromApi(id) {
+      apiRequest('/products/' + encodeURIComponent(id), 'DELETE');
+    }
+    function patchOrderOnApi(id, patch) {
+      apiRequest('/orders/' + encodeURIComponent(id), 'PATCH', patch);
+    }
+    function replyMessageOnApi(id, replyText) {
+      apiRequest('/messages/' + encodeURIComponent(id), 'PATCH', { replyText, replied: true });
+    }
+    function saveConfigOnApi() {
+      apiRequest('/config', 'PUT', state.storeConfig);
+    }
+    function pushVoucherToApi(v) { apiRequest('/vouchers', 'POST', v); }
+    function patchVoucherOnApi(code, patch) { apiRequest('/vouchers/' + encodeURIComponent(code), 'PATCH', patch); }
+    function patchCampaignOnApi(id, patch) { apiRequest('/campaigns/' + encodeURIComponent(id), 'PATCH', patch); }
+
+    let adminSse = null;
+    function connectAdminRealtimeStream() {
+      if (adminSse) { try { adminSse.close(); } catch (e) {} }
+      const base = (state.apiConfig.apiBaseUrl || DEFAULT_API_BASE).replace(/\/+$/, '');
+      try {
+        adminSse = new EventSource(`${base}/events`);
+        adminSse.onmessage = async (ev) => {
+          try {
+            const msg = JSON.parse(ev.data || '{}');
+            if (msg.type === 'CONNECTED') {
+              state.apiOnline = true;
+              state.connectedStatus.online = true;
+              return;
+            }
+            if (msg.type === 'DB_UPDATED' || msg.type === 'VOUCHER_UPDATED' || msg.type === 'CAMPAIGN_UPDATED') {
+              await pullFromApiServer();
+            }
+          } catch (e) {}
+        };
+        adminSse.onerror = () => {
+          try { adminSse.close(); } catch (e) {}
+          adminSse = null;
+        };
+      } catch (e) {}
+    }
+
+    function readSharedStore() {
+      try {
+        const raw = localStorage.getItem(SYNC_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+
+    function normalizeOrderFromStore(o) {
+      if (!o || !o.id) return null;
+      const itemsText = Array.isArray(o.items) && o.items.length
+        ? o.items.map(i => `${i.title || i.name || 'Item'} (x${i.qty || 1})`).join(', ')
+        : (o.item || 'Website Item');
+      const custName = o.customer || o.customerName || 'Online Buyer';
+      const isPaid = o.payment === 'Paid' || (o.paymentMethod && o.paymentMethod !== 'Cash on Delivery' && (o.trxId || '').length > 0);
+      const rawStatus = o.status || 'Processing';
+      const mappedStatus = (rawStatus === 'Order Placed' || rawStatus === 'Confirmed & Processing') ? 'Processing' : rawStatus;
+      return {
+        ...o,
+        id: o.id,
+        customer: custName,
+        customerBn: o.customerBn || custName,
+        item: o.item || itemsText,
+        itemBn: o.itemBn || itemsText,
+        courier: o.courier || (o.zone === 'outside_dhaka' ? 'RedX' : 'Steadfast'),
+        courierBn: o.courierBn || (o.zone === 'outside_dhaka' ? 'রেডএক্স' : 'স্টেডফাস্ট'),
+        total: Number(o.total || 0),
+        payment: isPaid ? 'Paid' : (o.payment || 'Not yet paid'),
+        status: mappedStatus,
+        date: o.date || (o.createdAt ? new Date(o.createdAt).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) : '17 Dec 2026'),
+        dateBn: o.dateBn || n(o.date || '17 Dec 2026')
+      };
+    }
+
+    function mergeOrdersIntoAdmin(incomingOrders) {
+      if (!Array.isArray(incomingOrders)) return false;
+      let changed = false;
+      incomingOrders.forEach(raw => {
+        const norm = normalizeOrderFromStore(raw);
+        if (!norm) return;
+        const idx = state.orders.findIndex(x => x.id === norm.id);
+        if (idx === -1) {
+          state.orders.unshift(norm);
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
+    function hydrateFromSharedStore() {
+      const existing = readSharedStore();
+      if (Array.isArray(existing.orders)) mergeOrdersIntoAdmin(existing.orders);
+      if (Array.isArray(existing.customers)) state.customers = existing.customers;
+      if (Array.isArray(existing.subscribers)) state.subscribers = existing.subscribers;
+      if (existing.storeConfig && typeof existing.storeConfig === 'object') state.storeConfig = { ...state.storeConfig, ...existing.storeConfig };
+      if (Array.isArray(existing.messages)) {
+        existing.messages.forEach(em => {
+          if (!em || !em.id) return;
+          const idx = state.messages.findIndex(m => m.id === em.id);
+          if (idx === -1) state.messages.unshift(em);
+          else if (em.replyText && !state.messages[idx].replyText) {
+            state.messages[idx].replyText = em.replyText;
+            state.messages[idx].replied = !!em.replied;
+          }
+        });
+      }
+      if (Array.isArray(existing.products) && existing.products.length > 0 && existing.source === 'admin') {
+        existing.products.forEach(ep => {
+          const i = state.products.findIndex(p => p.id === ep.id);
+          if (i >= 0) state.products[i] = { ...state.products[i], ...ep };
+        });
+      }
+      if (existing.lastStorePing) {
+        state.connectedStatus.online = (Date.now() - existing.lastStorePing) < 60000;
+        state.connectedStatus.lastHeartbeat = new Date(existing.lastStorePing).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+      }
+    }
+
+    function broadcastSyncEvent(type, payload) {
+      if (syncChannel) { try { syncChannel.postMessage({ type, source: 'admin', payload }); } catch (e) {} }
+      try {
+        if (window.opener && !window.opener.closed) window.opener.postMessage({ type, source: 'admin', payload }, '*');
+        if (window.parent && window.parent !== window) window.parent.postMessage({ type, source: 'admin', payload }, '*');
+      } catch (e) {}
+    }
+
+    function syncToMainWebsite(msg, eventType = 'CATALOG_SYNC') {
+      const existing = readSharedStore();
+      const publishedProducts = state.products.filter(p => p.syncWeb !== false && p.status === 'Published').map(p => ({
+        ...p,
+        title: p.nameBn || p.name,
+        oldPrice: p.regularPrice || null,
+        rating: p.rating || 4.8,
+        badge: p.badge || 'Featured'
+      }));
+      const mergedOrders = [...state.orders];
+      const payload = {
+        ...existing,
+        timestamp: new Date().toISOString(),
+        source: 'admin',
+        currency: 'BDT',
+        storeName: state.storeName,
+        products: publishedProducts,
+        allProducts: state.products,
+        vouchers: state.vouchers.filter(v => v.active),
+        campaigns: state.campaigns.filter(c => c.joined),
+        storeConfig: state.storeConfig,
+        messages: state.messages,
+        subscribers: state.subscribers,
+        orders: mergedOrders,
+        customers: state.customers.length ? state.customers : (existing.customers || [])
+      };
+      try { localStorage.setItem(SYNC_KEY, JSON.stringify(payload)); } catch (e) {}
+      broadcastSyncEvent(eventType, payload);
+      state.apiConfig.lastSync = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      state.apiConfig.lastSyncBn = n(state.apiConfig.lastSync);
+      if (msg) showToast(msg);
+    }
+
+    function pingStorefront() {
+      const existing = readSharedStore();
+      existing.lastAdminPing = Date.now();
+      try { localStorage.setItem(SYNC_KEY, JSON.stringify(existing)); } catch (e) {}
+      broadcastSyncEvent('SYNC_PING', { ts: Date.now() });
+      showToast(state.lang==='bn' ? 'আকিরা স্টোরফ্রন্টে সিগন্যাল পাঠানো হয়েছে...' : 'Ping sent to Akira storefront...');
+    }
+
+    function handleIncomingSyncMessage(data) {
+      if (!data || data.source === 'admin') return;
+      if (data.type === 'SYNC_PING') {
+        state.connectedStatus.online = true;
+        state.connectedStatus.lastHeartbeat = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+        broadcastSyncEvent('SYNC_PONG', { ts: Date.now() });
+        syncToMainWebsite();
+        if (state.currentGroup === 'shop') { renderMainContent(); lucide.createIcons(); }
+        return;
+      }
+      if (data.type === 'SYNC_PONG') {
+        state.connectedStatus.online = true;
+        state.connectedStatus.lastHeartbeat = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+        showToast(state.lang==='bn' ? 'আকিরা স্টোরফ্রন্ট লাইভ কানেক্টেড!' : 'Akira storefront is live connected!');
+        if (state.currentGroup === 'shop') { renderMainContent(); lucide.createIcons(); }
+        return;
+      }
+      if (data.type === 'NEW_WEBSITE_ORDER' && data.order) {
+        const norm = normalizeOrderFromStore(data.order);
+        if (norm && !state.orders.some(o => o.id === norm.id)) {
+          state.orders.unshift(norm);
+          if (Array.isArray(norm.items)) {
+            norm.items.forEach(it => {
+              const prod = state.products.find(p => p.id === it.id);
+              if (prod) prod.stock = Math.max(0, (prod.stock || 0) - (it.qty || 1));
+            });
+          }
+          syncToMainWebsite();
+          render();
+          showToast(state.lang==='bn' ? `নতুন লাইভ অর্ডার #${n(norm.id)} এসেছে!` : `New live order #${norm.id} received!`);
+        }
+        return;
+      }
+      if (data.payload) {
+        let updated = false;
+        if (Array.isArray(data.payload.orders)) {
+          updated = mergeOrdersIntoAdmin(data.payload.orders) || updated;
+          // Deduct stock if new order arrived via payload
+          if (data.type === 'ORDER_PLACED' && data.payload.orders[0] && Array.isArray(data.payload.orders[0].items)) {
+            data.payload.orders[0].items.forEach(it => {
+              const prod = state.products.find(p => p.id === it.id);
+              if (prod) prod.stock = Math.max(0, (prod.stock || 0) - (it.qty || 1));
+            });
+          }
+        }
+        if (Array.isArray(data.payload.customers)) {
+          state.customers = data.payload.customers;
+          updated = true;
+        }
+        if (Array.isArray(data.payload.subscribers)) {
+          state.subscribers = data.payload.subscribers;
+          updated = true;
+        }
+        if (Array.isArray(data.payload.messages)) {
+          data.payload.messages.forEach(em => {
+            if (!em || !em.id) return;
+            if (!state.messages.some(m => m.id === em.id)) {
+              state.messages.unshift(em);
+              updated = true;
+            }
+          });
+        }
+        state.connectedStatus.online = true;
+        state.connectedStatus.lastHeartbeat = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+        if (updated) {
+          render();
+          if (data.type === 'ORDER_PLACED') {
+            showToast(state.lang==='bn' ? 'আকিরা ওয়েবসাইট থেকে নতুন অর্ডার যুক্ত হয়েছে!' : 'New order synced from Akira storefront!');
+          } else if (data.type === 'CUSTOMER_REGISTERED') {
+            showToast(state.lang==='bn' ? 'নতুন ক্রেতা রেজিস্টার করেছেন!' : 'New customer synced from storefront!');
+          } else if (data.type === 'BUYER_MESSAGE') {
+            showToast(state.lang==='bn' ? 'আকিরা ওয়েবসাইট থেকে নতুন ক্রেতা মেসেজ এসেছে!' : 'New buyer support message from Akira!');
+          } else if (data.type === 'NEWSLETTER_SUBSCRIBED') {
+            showToast(state.lang==='bn' ? 'নতুন নিউজলেটার সাবস্ক্রাইবার যুক্ত হয়েছেন!' : 'New newsletter subscriber!');
+          }
+        }
+      }
+    }
+
+    if (syncChannel) { syncChannel.onmessage = ev => handleIncomingSyncMessage(ev.data); }
+    window.addEventListener('storage', ev => {
+      if (ev.key === SYNC_KEY && ev.newValue) {
+        try {
+          const parsed = JSON.parse(ev.newValue);
+          if (parsed && parsed.source !== 'admin') handleIncomingSyncMessage({ type: 'STORE_UPDATED', source: 'store', payload: parsed });
+        } catch (e) {}
+      }
+    });
+    window.addEventListener('message', ev => { handleIncomingSyncMessage(ev.data); });
+
+    let activeCharts = [];
+    function destroyCharts() { activeCharts.forEach(c => c.destroy()); activeCharts = []; }
+
+    function renderSidebar() {
+      document.getElementById('brand-name').textContent = t('brand');
+      document.getElementById('admin-name').textContent = state.lang === 'bn' ? state.adminNameBn : state.adminName;
+      document.getElementById('admin-role').textContent = t('adminRole');
+      document.getElementById('admin-avatar').textContent = t('adminInit');
+
+      document.getElementById('sidebar-nav').innerHTML = t('menus').map(m => {
+        const isOpen = !!state.openMenus[m.id];
+        const isActiveGroup = state.currentGroup === m.id;
+        return `
+          <div>
+            <button type="button" onclick="toggleMenu('${m.id}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition ${isActiveGroup ? 'bg-white text-blue-600 font-semibold shadow-sm' : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'}">
+              <span class="flex items-center gap-2.5 truncate">
+                <i data-lucide="${m.icon}" class="w-4 h-4 shrink-0 ${isActiveGroup ? 'text-blue-600' : 'text-slate-400'}"></i>
+                <span class="truncate">${m.label}</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+            </button>
+            ${isOpen ? `
+              <div class="ml-7 pl-2.5 border-l border-slate-200 my-1 space-y-0.5">
+                ${m.subs.map(s => {
+                  const subActive = isActiveGroup && state.currentSub === s.id;
+                  return `<button type="button" onclick="selectSubMenu('${m.id}','${s.id}')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition ${subActive ? 'text-blue-600 font-semibold bg-blue-50/80' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'}">${s.label}</button>`;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleMenu(id) {
+      state.openMenus[id] = !state.openMenus[id];
+      const menu = t('menus').find(x => x.id === id);
+      if (state.openMenus[id] && menu && menu.subs[0]) { state.currentGroup = id; state.currentSub = menu.subs[0].id; }
+      render();
+    }
+    function selectSubMenu(group, sub) {
+      if (group === 'product' && sub === 'add') { openProductDrawer(); return; }
+      state.currentGroup = group; state.currentSub = sub; toggleMobileSidebar(false); render();
+    }
+    function switchView(group, sub = 'overview') {
+      state.currentGroup = group; state.currentSub = sub;
+      if (group !== 'dashboard') state.openMenus[group] = true;
+      toggleMobileSidebar(false); render();
+    }
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'bn' : 'en';
+      document.documentElement.lang = state.lang;
+      render();
+      showToast(state.lang === 'bn' ? 'সম্পূর্ণ বাংলা ভাষা চালু হয়েছে' : 'Switched to English');
+    }
+
+    function render() {
+      destroyCharts();
+      document.getElementById('quick-add-btn').textContent = t('quickAdd');
+      document.getElementById('lang-toggle-btn').textContent = t('langBtn');
+      document.getElementById('view-shop-btn').textContent = t('viewShop');
+      const activeMenu = t('menus').find(m => m.id === state.currentGroup);
+      document.getElementById('page-title').textContent = state.currentGroup === 'dashboard' ? t('dashboard') : (activeMenu ? activeMenu.label : t('dashboard'));
+      renderSidebar();
+      renderMainContent();
+      lucide.createIcons();
+    }
+
+    function renderMainContent() {
+      const main = document.getElementById('main-content');
+      destroyCharts();
+      if (state.currentGroup === 'dashboard') { main.innerHTML = renderOlshopDashboard(); initSellingChart(); }
+      else if (state.currentGroup === 'delivery' && state.currentSub === 'couriers') { main.innerHTML = renderCourierPartnersView(); }
+      else if (state.currentGroup === 'delivery' || state.currentGroup === 'order') { main.innerHTML = renderOrdersDeliveryView(); }
+      else if (state.currentGroup === 'product') { main.innerHTML = renderProductsView(); }
+      else if (state.currentGroup === 'promotion' || state.currentGroup === 'program') { main.innerHTML = renderPromotionView(); }
+      else if (state.currentGroup === 'purchase') { main.innerHTML = renderPurchaseView(); }
+      else if (state.currentGroup === 'finance') { main.innerHTML = renderFinanceView(); }
+      else if (state.currentGroup === 'data') { main.innerHTML = renderDataView(); initSellingChart(); }
+      else if (state.currentGroup === 'seller') { main.innerHTML = renderSellerDevView(); }
+      else if (state.currentGroup === 'buyer') { main.innerHTML = renderBuyerServicesView(); }
+      else if (state.currentGroup === 'shop') { main.innerHTML = renderShopSyncView(); }
+      else { main.innerHTML = renderSettingsView(); }
+    }
+
+    function getFilteredAds() {
+      return state.ads.filter(a => (!state.adSearch || f(a,'name').toLowerCase().includes(state.adSearch.toLowerCase())) && (state.adFilterPlacement === 'All' || a.placement === state.adFilterPlacement)).sort((a, b) => (a[state.adSortCol] > b[state.adSortCol] ? 1 : -1) * state.adSortDir);
+    }
+
+    function renderAdsRows() {
+      return getFilteredAds().map(a => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3.5"><input type="checkbox" ${a.checked?'checked':''} onchange="toggleAdCheck('${a.id}')" class="accent-blue-600 rounded" /></td>
+          <td class="py-3.5"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl ${a.bg} flex items-center justify-center shrink-0"><i data-lucide="${a.icon}" class="w-4 h-4"></i></div><div><div class="font-semibold text-slate-900">${f(a,'name')}</div><div class="text-[11px] text-slate-400">${f(a,'duration')}</div></div></div></td>
+          <td class="py-3.5"><div class="font-medium text-slate-800">${f(a,'placement')}</div><div class="text-[11px] text-slate-400">${f(a,'subPlace')}</div></td>
+          <td class="py-3.5 font-medium text-slate-800">${f(a,'modal')}</td>
+          <td class="py-3.5"><div class="font-semibold text-slate-900">${n(a.viewed)}</div><div class="text-[10px] ${a.viewTrend>=0?'text-emerald-600':'text-rose-500'}">${a.viewTrend>=0?'+':''}${n(a.viewTrend)}%</div></td>
+          <td class="py-3.5"><div class="font-semibold text-slate-900">${n(a.clicked)}</div><div class="text-[10px] ${a.clickTrend>=0?'text-emerald-600':'text-rose-500'}">${a.clickTrend>=0?'+':''}${n(a.clickTrend)}%</div></td>
+          <td class="py-3.5"><div class="font-semibold text-slate-900">${n(a.ctr)}</div><div class="text-[10px] text-emerald-600">${n(a.ctrTrend)}</div></td>
+          <td class="py-3.5"><div class="font-semibold text-slate-900">${money(a.cost)}</div><div class="text-[10px] ${a.costTrend.startsWith('+')?'text-emerald-600':'text-rose-500'}">${n(a.costTrend)}</div></td>
+          <td class="py-3.5"><div class="font-bold text-slate-900">${money(a.sale)}</div><div class="text-[10px] ${a.saleTrend.startsWith('+')?'text-emerald-600':'text-rose-500'}">${n(a.saleTrend)}</div></td>
+        </tr>
+      `).join('');
+    }
+    function filterAdsInPlace(val) { state.adSearch = val; const tb = document.getElementById('ads-tbody'); if (tb) { tb.innerHTML = renderAdsRows(); lucide.createIcons(); } }
+
+    function renderOlshopDashboard() {
+      const procCount = 208 + state.orders.filter(o => o.status === 'Processing').length;
+      const doneCount = 13 + state.orders.filter(o => o.status === 'Processed').length;
+      const unpaidCount = 4 + state.orders.filter(o => o.payment === 'Not yet paid').length;
+      const promoCount = 1 + state.ads.length;
+      const blockedCount = state.products.filter(p => p.status === 'Blocked').length;
+      const soldOutCount = 119 + state.products.filter(p => p.stock <= 0).length;
+      const cancelCount = 1 + state.orders.filter(o => o.status === 'Cancelation').length;
+      const returnCount = 3 + state.orders.filter(o => o.status === 'Return').length;
+      const liveOrders = 195 + state.orders.length;
+
+      return `
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-slate-900/90 flex items-center justify-center shrink-0"><i data-lucide="megaphone" class="w-5 h-5 text-white"></i></div>
+            <div class="min-w-0"><div class="font-bold text-sm sm:text-[15px] leading-snug">${t('promoTitle')}</div><div class="text-xs text-blue-100 mt-0.5">${t('promoSub')}</div></div>
+          </div>
+          <button type="button" onclick="switchView('promotion','ads')" class="px-4 py-2 rounded-xl bg-white hover:bg-blue-50 text-slate-900 text-xs font-bold transition shadow-sm shrink-0">${t('getStarted')}</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-[#F9FAFB] rounded-2xl p-4 border border-slate-200/70">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-800 mb-3"><span class="w-6 h-6 rounded-lg bg-slate-900 text-white flex items-center justify-center"><i data-lucide="truck" class="w-3.5 h-3.5"></i></span><span>${t('delivery')}</span></div>
+            <div class="grid grid-cols-2 divide-x divide-slate-200 text-center">
+              <button type="button" onclick="switchView('delivery','processing')" class="pr-2 hover:text-blue-600 transition"><div class="text-xl font-bold text-slate-900">${n(procCount)}</div><div class="text-[11px] text-slate-500 mt-0.5">${t('processing')}</div></button>
+              <button type="button" onclick="switchView('delivery','processed')" class="pl-2 hover:text-blue-600 transition"><div class="text-xl font-bold text-slate-900">${n(doneCount)}</div><div class="text-[11px] text-slate-500 mt-0.5">${t('processed')}</div></button>
+            </div>
+          </div>
+          <div class="bg-[#F9FAFB] rounded-2xl p-4 border border-slate-200/70">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-800 mb-3"><span class="w-6 h-6 rounded-lg bg-slate-900 text-white flex items-center justify-center"><i data-lucide="credit-card" class="w-3.5 h-3.5"></i></span><span>${t('payment')}</span></div>
+            <div class="grid grid-cols-2 divide-x divide-slate-200 text-center">
+              <button type="button" onclick="switchView('order','unpaid')" class="pr-2 hover:text-blue-600 transition"><div class="text-xl font-bold text-slate-900">${n(unpaidCount)}</div><div class="text-[11px] text-slate-500 mt-0.5">${t('notYetPaid')}</div></button>
+              <button type="button" onclick="switchView('promotion','flash')" class="pl-2 hover:text-blue-600 transition"><div class="text-xl font-bold text-slate-900">${n(promoCount)}</div><div class="text-[11px] text-slate-500 mt-0.5">${t('promo')}</div></button>
+            </div>
+          </div>
+          <div class="bg-[#F9FAFB] rounded-2xl p-4 border border-slate-200/70">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-800 mb-3"><span class="w-6 h-6 rounded-lg bg-slate-900 text-white flex items-center justify-center"><i data-lucide="package" class="w-3.5 h-3.5"></i></span><span>${t('product')}</span></div>
+            <div class="grid grid-cols-2 divide-x divide-slate-200 text-center">
+              <button type="button" onclick="switchView('product','blocked')" class="pr-2 hover:text-blue-600 transition"><div class="text-xl font-bold text-slate-900">${n(blockedCount)}</div><div class="text-[11px] text-slate-500 mt-0.5">${t('productBlock')}</div></button>
+              <button type="button" onclick="switchView('product','soldout')" class="pl-2 hover:text-blue-600 transition"><div class="text-xl font-bold text-slate-900">${n(soldOutCount)}</div><div class="text-[11px] text-slate-500 mt-0.5">${t('soldOut')}</div></button>
+            </div>
+          </div>
+          <div class="bg-[#F9FAFB] rounded-2xl p-4 border border-slate-200/70">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-800 mb-3"><span class="w-6 h-6 rounded-lg bg-slate-900 text-white flex items-center justify-center"><i data-lucide="message-square" class="w-3.5 h-3.5"></i></span><span>${t('response')}</span></div>
+            <div class="grid grid-cols-2 divide-x divide-slate-200 text-center">
+              <button type="button" onclick="switchView('order','cancel')" class="pr-2 hover:text-blue-600 transition"><div class="text-xl font-bold text-slate-900">${n(cancelCount)}</div><div class="text-[11px] text-slate-500 mt-0.5">${t('cancelation')}</div></button>
+              <button type="button" onclick="switchView('order','return')" class="pl-2 hover:text-blue-600 transition"><div class="text-xl font-bold text-slate-900">${n(returnCount)}</div><div class="text-[11px] text-slate-500 mt-0.5">${t('returnWord')}</div></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-3">
+            <div>
+              <div class="text-xs font-semibold text-slate-700">${t('selling')}</div>
+              <div class="flex items-center gap-2.5 mt-1"><span class="text-2xl font-bold text-slate-900">${money(4194592)}</span><span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+${n('25.02')}%</span></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">(${n(Math.round(state.sellerScore/1000))}K)</div>
+            </div>
+            <div class="relative h-44"><canvas id="sellingAreaChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-5 grid grid-cols-2 gap-4 sm:gap-5">
+            <div class="p-3 rounded-xl bg-slate-50/70"><div class="text-[11px] text-slate-500 font-medium">${t('totalVisitor')}</div><div class="text-xl font-bold text-slate-900 mt-1">${n(400)}</div><div class="text-[11px] text-slate-500 mt-1">${t('vsYesterday')} <span class="text-rose-500 font-semibold">(-${n('0.05')}%) ↘</span></div></div>
+            <div class="p-3 rounded-xl bg-slate-50/70"><div class="text-[11px] text-slate-500 font-medium">${t('productSeen')}</div><div class="text-xl font-bold text-slate-900 mt-1">${n(8250)}</div><div class="text-[11px] text-slate-500 mt-1">${t('vsYesterday')} <span class="text-rose-500 font-semibold">(-${n('5.27')}%) ↘</span></div></div>
+            <div class="p-3 rounded-xl bg-slate-50/70"><div class="text-[11px] text-slate-500 font-medium">${t('order')}</div><div class="text-xl font-bold text-slate-900 mt-1">${n(liveOrders)}</div><div class="text-[11px] text-slate-500 mt-1">${t('vsYesterday')} <span class="text-emerald-600 font-semibold">(+${n('30.00')}%) ↗</span></div></div>
+            <div class="p-3 rounded-xl bg-slate-50/70"><div class="text-[11px] text-slate-500 font-medium">${t('convRate')}</div><div class="text-xl font-bold text-slate-900 mt-1">${n('4.50')}%</div><div class="text-[11px] text-slate-500 mt-1">${t('vsYesterday')} <span class="text-emerald-600 font-semibold">(+${n('3.26')}%) ↗</span></div></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-sm font-bold text-slate-900">${t('allAds')}</h2>
+            <div class="flex items-center gap-2.5">
+              <div class="relative"><i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input type="text" value="${state.adSearch}" oninput="filterAdsInPlace(this.value)" placeholder="${t('search')}" class="pl-8 pr-3 py-1.5 text-xs bg-slate-100 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 w-44 sm:w-56" /></div>
+              <button type="button" onclick="openCriteriaModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> ${t('chooseCriteria')}</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-100 text-slate-400 font-medium">
+                  <th class="pb-3 w-8"><input type="checkbox" onclick="toggleAllAds(this.checked)" class="accent-blue-600 rounded" /></th>
+                  <th class="pb-3">${t('allCol')}</th><th class="pb-3">${t('allCol')}</th>
+                  <th class="pb-3 cursor-pointer" onclick="sortAds('modal')">${t('modalCol')} ⇅</th>
+                  <th class="pb-3 cursor-pointer" onclick="sortAds('viewed')">${t('viewedCol')} ⇅</th>
+                  <th class="pb-3 cursor-pointer" onclick="sortAds('clicked')">${t('clickedCol')} ⇅</th>
+                  <th class="pb-3">${t('ctrCol')} ⇅</th>
+                  <th class="pb-3 cursor-pointer" onclick="sortAds('cost')">${t('costCol')} ⇅</th>
+                  <th class="pb-3 cursor-pointer" onclick="sortAds('sale')">${t('saleCol')} ⇅</th>
+                </tr>
+              </thead>
+              <tbody id="ads-tbody" class="divide-y divide-slate-100">${renderAdsRows()}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function initSellingChart() {
+      const ctx = document.getElementById('sellingAreaChart'); if (!ctx) return;
+      activeCharts.push(new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['00','03','06','09','12','15','18','21','24','28'].map(n),
+          datasets: [
+            { label: t('selling'), data: [5, 58, 12, 24, 14, 10, 2, 1, 0, 0], borderColor: '#2563EB', backgroundColor: 'rgba(37, 99, 235, 0.85)', fill: true, tension: 0.15, pointRadius: 0, borderWidth: 0 },
+            { label: t('avgScore'), data: [12, 82, 30, 48, 38, 28, 18, 12, 8, 5], borderColor: 'transparent', backgroundColor: 'rgba(191, 219, 254, 0.55)', fill: true, tension: 0.2, pointRadius: 0, borderWidth: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { display: false, beginAtZero: true }, x: { grid: { color: '#F3F4F6' }, ticks: { color: '#9CA3AF', font: { size: 11 } } } } }
+      }));
+    }
+
+    function sortAds(col) { state.adSortDir = state.adSortCol === col ? -state.adSortDir : -1; state.adSortCol = col; renderMainContent(); lucide.createIcons(); }
+    function toggleAdCheck(id) { const a = state.ads.find(x => x.id === id); if (a) a.checked = !a.checked; }
+    function toggleAllAds(val) { state.ads.forEach(a => a.checked = val); renderMainContent(); lucide.createIcons(); }
+    function openCriteriaModal() {
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900 mb-3">${t('chooseCriteria')}</h3>
+        <div class="space-y-3 text-xs">
+          <select onchange="state.adFilterPlacement=this.value; closeModal(); renderMainContent(); lucide.createIcons();" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+            <option value="All" ${state.adFilterPlacement==='All'?'selected':''}>${t('allCol')}</option>
+            <option value="Search" ${state.adFilterPlacement==='Search'?'selected':''}>${t('searchOpt')}</option>
+            <option value="Feed" ${state.adFilterPlacement==='Feed'?'selected':''}>${t('feedOpt')}</option>
+          </select>
+          <div class="flex justify-end"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">${t('close')}</button></div>
+        </div>
+      `);
+    }
+
+    // ==================== COURIER PARTNERS & ORDERS ====================
+    function renderCourierPartnersView() {
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <h2 class="text-sm font-bold text-slate-900">${t('menus')[0].subs[2].label}</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${state.couriers.map((c, idx) => `
+              <div class="p-4 rounded-2xl border border-slate-200/80 bg-[#F9FAFB] space-y-3 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-slate-900">${f(c,'name')}</span>
+                  <button type="button" onclick="state.couriers[${idx}].active=!state.couriers[${idx}].active; renderMainContent(); lucide.createIcons();" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${c.active?'bg-emerald-50 text-emerald-700':'bg-slate-200 text-slate-600'}">${c.active?t('active'):t('paused')}</button>
+                </div>
+                <input type="text" value="${c.apiKey}" onchange="state.couriers[${idx}].apiKey=this.value; showToast('API key updated')" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white" />
+                <div class="text-slate-500">${t('order')}: <strong>${n(c.parcels)}</strong></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOrdersDeliveryView() {
+      const filterMap = { unpaid: o => o.payment === 'Not yet paid', cancel: o => o.status === 'Cancelation', return: o => o.status === 'Return', processing: o => o.status === 'Processing', processed: o => o.status === 'Processed' };
+      const list = filterMap[state.currentSub] ? state.orders.filter(filterMap[state.currentSub]) : state.orders;
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm font-bold text-slate-900">${t('order')} &amp; ${t('delivery')} (${n(list.length)})</div>
+            <button type="button" onclick="simulateWebsiteOrder()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">+ ${t('testOrderBtn')}</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead><tr class="border-b border-slate-200 text-slate-400">
+                <th class="pb-3">${t('order')}</th><th class="pb-3">${t('product')}</th><th class="pb-3">${t('delivery')}</th><th class="pb-3">${t('payment')}</th><th class="pb-3">${t('saleCol')}</th><th class="pb-3">${t('statusLabel')}</th><th class="pb-3"></th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(o => `
+                  <tr>
+                    <td class="py-3 font-bold text-slate-800">${n(o.id)}<div class="text-[11px] font-normal text-slate-400">${f(o,'customer')}</div></td>
+                    <td class="py-3 text-slate-700">${f(o,'item')}</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded-lg bg-slate-100 font-medium">${f(o,'courier')}</span></td>
+                    <td class="py-3"><button type="button" onclick="toggleOrderPayment('${o.id}')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${o.payment==='Paid'?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'}">${trVal(o.payment)}</button></td>
+                    <td class="py-3 font-bold">${money(o.total)}</td>
+                    <td class="py-3"><select onchange="updateOrderStatus('${o.id}', this.value)" class="border border-slate-200 rounded-lg px-2 py-1 text-[11px] bg-white">${['Processing','Processed','Return','Cancelation'].map(s => `<option value="${s}" ${o.status===s?'selected':''}>${trVal(s)}</option>`).join('')}</select></td>
+                    <td class="py-3"><button type="button" onclick="showToast(state.lang==='bn'?'শিপিং লেবেল প্রিন্টের জন্য প্রস্তুত':'Shipping label ready for '+ '${o.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold">${t('printLabel')}</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+    function toggleOrderPayment(id) { const o = state.orders.find(x => x.id === id); if (o) { o.payment = o.payment === 'Paid' ? 'Not yet paid' : 'Paid'; patchOrderOnApi(id, { payment: o.payment }); syncToMainWebsite(); renderMainContent(); lucide.createIcons(); } }
+    function updateOrderStatus(id, st) { const o = state.orders.find(x => x.id === id); if (o) { o.status = st; patchOrderOnApi(id, { status: st }); syncToMainWebsite(); renderMainContent(); lucide.createIcons(); showToast(state.lang==='bn'?'স্ট্যাটাস আপডেট হয়েছে':'Status updated'); } }
+
+    // ==================== PRODUCTS ====================
+    function renderProductsView() {
+      let list = state.products;
+      if (state.currentSub === 'soldout') list = list.filter(p => p.stock <= 0);
+      if (state.currentSub === 'blocked') list = list.filter(p => p.status === 'Blocked');
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm font-bold text-slate-900">${t('product')} (${n(list.length)})</div>
+            <button type="button" onclick="openProductDrawer()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ ${t('quickAdd')}</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead><tr class="border-b border-slate-200 text-slate-400">
+                <th class="pb-3">${t('product')}</th><th class="pb-3">${t('skuLabel')}</th><th class="pb-3">${t('category')}</th><th class="pb-3">${t('salePriceLabel')}</th><th class="pb-3">${t('stockQtyLabel')}</th><th class="pb-3">${t('statusLabel')}</th><th class="pb-3"></th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(p => `
+                  <tr>
+                    <td class="py-3 font-semibold text-slate-900 flex items-center gap-2.5">${p.img ? `<img src="${p.img}" class="w-9 h-9 rounded-xl object-cover" />` : `<div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="package" class="w-4 h-4"></i></div>`}<div><div>${f(p,'name')}</div><div class="text-[10px] text-slate-400 font-normal">${(p.sizes||[]).join(', ')}</div></div></td>
+                    <td class="py-3 text-slate-500">${n(p.code)}</td>
+                    <td class="py-3">${trVal(p.category)}</td>
+                    <td class="py-3 font-bold">${money(p.price)}</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${p.stock<=0?'bg-rose-50 text-rose-700':'bg-emerald-50 text-emerald-700'}">${n(p.stock)}</span></td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${p.status==='Published'?'bg-blue-50 text-blue-700':'bg-slate-100 text-slate-600'}">${trVal(p.status)}</span></td>
+                    <td class="py-3 flex gap-1"><button type="button" onclick="openProductDrawer('${p.id}')" class="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600"><i data-lucide="pencil" class="w-4 h-4"></i></button><button type="button" onclick="deleteProduct('${p.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openProductDrawer(editId = null) {
+      state.editingProductId = editId;
+      const p = editId ? state.products.find(x => x.id === editId) : null;
+      state.tempImageDataUrl = p ? (p.img || '') : '';
+      const allSizes = ['S','M','L','XL','XXL','Standard'];
+      const selSizes = p ? (p.sizes || ['Standard']) : ['M','L'];
+
+      openModal(`
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">${t('addNewProd')}</h3>
+          <button type="button" onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="submitFullProduct(event)" class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('prodTitleEn')}</label><input id="fp-name" required value="${p?p.name:''}" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-blue-500" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('prodTitleBn')}</label><input id="fp-namebn" value="${p?(p.nameBn||''):''}" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-blue-500" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('skuLabel')}</label><div class="flex gap-1"><input id="fp-code" required value="${p?p.code:''}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /><button type="button" onclick="document.getElementById('fp-code').value='OL-'+Math.floor(1000+Math.random()*9000)" class="px-2.5 rounded-xl bg-slate-100 font-semibold">${t('autoGen')}</button></div></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('category')}</label><select id="fp-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">${AKIRA_CATEGORIES_32.map(c=>`<option value="${c}" ${p&&p.category===c?'selected':''}>${trVal(c)}</option>`).join('')}</select></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('brandLabel')}</label><input id="fp-brand" value="${p?(p.brand||''):''}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('regPriceLabel')}</label><input id="fp-reg" type="number" required value="${p?(p.regularPrice||p.price):''}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('salePriceLabel')}</label><input id="fp-price" type="number" required value="${p?p.price:''}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('costPriceLabel')}</label><input id="fp-cost" type="number" value="${p?(p.costPrice||0):''}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('stockQtyLabel')}</label><input id="fp-stock" type="number" required value="${p?p.stock:50}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('lowStockLabel')}</label><input id="fp-low" type="number" value="${p?(p.lowStock||15):15}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('weightLabel')}</label><input id="fp-weight" value="${p?(p.weight||'0.50'):'0.50'}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('variantsSizes')}</label><div class="flex flex-wrap gap-1.5">${allSizes.map(sz=>`<label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer"><input type="checkbox" name="fp-size" value="${sz}" ${selSizes.includes(sz)?'checked':''} class="accent-blue-600" /><span>${sz}</span></label>`).join('')}</div></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('variantsColors')}</label><input id="fp-colors" value="${p?(p.colors||['Black']).join(', '):'Black, White'}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('prodImageLabel')}</label><input type="file" accept="image/*" onchange="handleProductImageUpload(event)" class="block w-full text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-semibold file:bg-blue-50 file:text-blue-700" /></div>
+            <div id="fp-img-preview" class="h-14 rounded-xl border border-dashed border-slate-300 flex items-center justify-center overflow-hidden bg-slate-50">${state.tempImageDataUrl?`<img src="${state.tempImageDataUrl}" class="h-full w-full object-cover"/>`:`<span class="text-[11px] text-slate-400">${t('chooseFile')}</span>`}</div>
+          </div>
+          <div><label class="block font-semibold text-slate-600 mb-1">${t('prodDescLabel')}</label><textarea id="fp-desc" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200">${p?f(p,'desc'):''}</textarea></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('tagsLabel')}</label><input id="fp-tags" value="${p?(p.tags||''):''}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('statusLabel')}</label><select id="fp-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">${['Published','Draft','Blocked'].map(s=>`<option value="${s}" ${p&&p.status===s?'selected':''}>${trVal(s)}</option>`).join('')}</select></div>
+          </div>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer"><input id="fp-sync" type="checkbox" ${!p||p.syncWeb?'checked':''} class="accent-blue-600 w-4 h-4" /><span class="font-semibold text-slate-700">${t('syncWebLabel')}</span></label>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">${t('cancel')}</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">${t('saveProd')}</button>
+          </div>
+        </form>
+      `);
+      lucide.createIcons();
+    }
+
+    function handleProductImageUpload(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { state.tempImageDataUrl = e.target.result; const b = document.getElementById('fp-img-preview'); if (b) b.innerHTML = `<img src="${state.tempImageDataUrl}" class="h-full w-full object-cover" />`; };
+      reader.readAsDataURL(file);
+    }
+
+    function submitFullProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('fp-name').value.trim();
+      const nameBn = document.getElementById('fp-namebn').value.trim() || name;
+      const sizes = Array.from(document.querySelectorAll('input[name="fp-size"]:checked')).map(el => el.value);
+      const colors = document.getElementById('fp-colors').value.split(',').map(s => s.trim()).filter(Boolean);
+      const item = {
+        id: state.editingProductId || ('P' + Date.now()), name, nameBn,
+        code: document.getElementById('fp-code').value.trim(), category: document.getElementById('fp-cat').value,
+        brand: document.getElementById('fp-brand').value.trim() || 'Olshop', regularPrice: parseFloat(document.getElementById('fp-reg').value) || 0,
+        price: parseFloat(document.getElementById('fp-price').value) || 0, costPrice: parseFloat(document.getElementById('fp-cost').value) || 0,
+        stock: parseInt(document.getElementById('fp-stock').value, 10) || 0, lowStock: parseInt(document.getElementById('fp-low').value, 10) || 15,
+        weight: document.getElementById('fp-weight').value.trim(), sizes: sizes.length ? sizes : ['Standard'], colors,
+        desc: document.getElementById('fp-desc').value.trim(), descBn: document.getElementById('fp-desc').value.trim(),
+        tags: document.getElementById('fp-tags').value.trim(), status: document.getElementById('fp-status').value,
+        syncWeb: document.getElementById('fp-sync').checked, img: state.tempImageDataUrl, sold: 0
+      };
+      if (state.editingProductId) { const i = state.products.findIndex(x => x.id === state.editingProductId); if (i >= 0) { state.products[i] = item; pushProductToApi(item); } }
+      else state.products.unshift(item);
+      pushProductToApi(item);
+      closeModal(); syncToMainWebsite(); renderMainContent(); lucide.createIcons();
+      showToast(state.lang==='bn' ? 'পণ্য সংরক্ষিত ও সিঙ্ক হয়েছে!' : 'Product saved & synced!');
+    }
+    function deleteProduct(id) { state.products = state.products.filter(p => p.id !== id); deleteProductFromApi(id); syncToMainWebsite(); renderMainContent(); lucide.createIcons(); showToast(state.lang==='bn'?'পণ্য মুছে ফেলা হয়েছে':'Product deleted'); }
+
+    // ==================== PROMOTIONS, VOUCHERS & CAMPAIGNS ====================
+    function renderPromotionView() {
+      if (state.currentGroup === 'program') {
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+            <h2 class="text-sm font-bold text-slate-900">${t('menus')[8].label}</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              ${state.campaigns.map((c, idx) => `
+                <div class="p-4 rounded-2xl border border-slate-200/80 bg-[#F9FAFB] flex items-center justify-between">
+                  <div><div class="font-bold text-sm text-slate-900">${f(c,'name')}</div><div class="text-slate-500 mt-0.5">${n(c.commission)}</div></div>
+                  <button type="button" onclick="state.campaigns[${idx}].joined=!state.campaigns[${idx}].joined; patchCampaignOnApi(state.campaigns[${idx}].id, { joined: state.campaigns[${idx}].joined }); syncToMainWebsite(); renderMainContent(); lucide.createIcons();" class="px-3.5 py-1.5 rounded-xl font-semibold ${c.joined?'bg-emerald-50 text-emerald-700':'bg-blue-600 text-white'}">${c.joined?t('joinedCampaign'):t('joinCampaign')}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      if (state.currentSub === 'flash') {
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">${t('menus')[3].subs[1].label}</h2><button type="button" onclick="addVoucher()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">${t('createVoucher')}</button></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              ${state.vouchers.map((v, idx) => `
+                <div class="p-4 rounded-2xl border border-slate-200/80 bg-[#F9FAFB] flex items-center justify-between">
+                  <div><div class="font-bold text-sm text-slate-900">${v.code} · <span class="text-blue-600">${f(v,'discount')}</span></div><div class="text-slate-500 mt-0.5">${money(v.minSpend)}</div></div>
+                  <button type="button" onclick="state.vouchers[${idx}].active=!state.vouchers[${idx}].active; patchVoucherOnApi(state.vouchers[${idx}].code, { active: state.vouchers[${idx}].active }); syncToMainWebsite(); renderMainContent(); lucide.createIcons();" class="px-3 py-1 rounded-full font-semibold ${v.active?'bg-emerald-50 text-emerald-700':'bg-slate-200 text-slate-600'}">${v.active?t('active'):t('paused')}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">${t('allAds')}</h2><button type="button" onclick="addSampleAd()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">+ ${t('getStarted')}</button></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${state.ads.map(a => `
+              <div class="p-4 rounded-2xl border border-slate-200/80 bg-[#F9FAFB] space-y-2">
+                <div class="font-bold text-sm text-slate-900">${f(a,'name')}</div>
+                <div class="text-xs text-slate-500">${f(a,'placement')} · ${f(a,'modal')}</div>
+                <div class="flex justify-between pt-2 border-t border-slate-200 text-xs"><span>${t('costCol')}: <strong>${money(a.cost)}</strong></span><span>${t('saleCol')}: <strong class="text-blue-600">${money(a.sale)}</strong></span></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function addVoucher() { const nv = { code:'SAVE'+Math.floor(10+Math.random()*89), discount:'15% OFF', discountBn:'১৫% ছাড়', minSpend:800, active:true }; state.vouchers.unshift(nv); pushVoucherToApi(nv); syncToMainWebsite(); renderMainContent(); lucide.createIcons(); showToast(state.lang==='bn'?'নতুন ভাউচার তৈরি হয়েছে':'New voucher created'); }
+    function addSampleAd() { state.ads.unshift({ id:'AD'+Date.now(), name:'Smart Watch Promo', nameBn:'স্মার্ট ওয়াচ প্রোমো', duration:'7 Days', durationBn:'৭ দিন', placement:'Search', placementBn:'সার্চ', subPlace:'Product', subPlaceBn:'পণ্য', modal:'Daily ৳300', modalBn:'দৈনিক ৳৩০০', viewed:120, viewTrend:15, clicked:24, clickTrend:18, ctr:'5.10%', ctrTrend:'+2.1%', cost:300, costTrend:'+5%', sale:10470, saleTrend:'+45%', checked:false, icon:'watch', bg:'bg-blue-50 text-blue-700' }); renderMainContent(); lucide.createIcons(); showToast(state.lang==='bn'?'নতুন বিজ্ঞাপন যোগ হয়েছে':'New ad campaign added'); }
+
+    // ==================== PURCHASE & STOCK INWARD ====================
+    function renderPurchaseView() {
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">${t('menus')[4].label}</h2><button type="button" onclick="addPurchaseOrder()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">${t('addPo')}</button></div>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${state.purchases.map((po, idx) => `
+              <div class="py-3 flex flex-wrap items-center justify-between gap-2">
+                <div><div class="font-bold text-slate-900">${n(po.id)} · ${f(po,'supplier')}</div><div class="text-slate-500">${f(po,'items')}</div></div>
+                <div class="flex items-center gap-3">
+                  <div class="font-bold">${money(po.total)}</div>
+                  ${po.status === 'Received'
+                    ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">${trVal('Received')}</span>`
+                    : `<button type="button" onclick="receivePurchaseStock(${idx})" class="px-3 py-1 rounded-xl bg-blue-600 text-white text-[11px] font-semibold">${t('receiveStock')}</button>`
+                  }
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function receivePurchaseStock(idx) {
+      const po = state.purchases[idx];
+      if (!po || po.status === 'Received') return;
+      po.status = 'Received';
+      const prod = state.products.find(p => p.id === po.productId);
+      if (prod) { prod.stock += po.qty; pushProductToApi(prod); }
+      syncToMainWebsite(); renderMainContent(); lucide.createIcons();
+      showToast(state.lang==='bn'?'স্টক সফলভাবে যুক্ত হয়েছে!':'Stock inward added to inventory!');
+    }
+    function addPurchaseOrder() { state.purchases.unshift({ id:'PO-'+Math.floor(410+Math.random()*89), supplier:'Bengal Textiles', supplierBn:'বেঙ্গল টেক্সটাইলস', productId:'P103', qty:40, items:'Classic Cotton Tee (40 pcs)', itemsBn:'ক্লাসিক কটন টি-শার্ট (৪০ পিস)', total:15600, status:'In Transit' }); renderMainContent(); lucide.createIcons(); showToast(state.lang==='bn'?'নতুন ক্রয় অর্ডার যোগ হয়েছে':'New purchase order added'); }
+
+    // ==================== FINANCE & REAL WITHDRAW ====================
+    function renderFinanceView() {
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <div><div class="text-xs text-slate-500">${t('menus')[5].label}</div><div class="text-2xl font-bold text-slate-900">${money(state.walletBalance)}</div></div>
+            <button type="button" onclick="openWithdrawModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">${t('withdrawBtn')}</button>
+          </div>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${state.payouts.map(p => `
+              <div class="py-3 flex items-center justify-between">
+                <div><div class="font-bold text-slate-900">${f(p,'method')}</div><div class="text-slate-400">${n(p.account)} · ${n(p.id)}</div></div>
+                <div class="text-right"><div class="font-bold text-slate-900">${money(p.amount)}</div><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.status==='Settled'?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'}">${trVal(p.status)}</span></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function openWithdrawModal() {
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900 mb-3">${t('withdrawBtn')}</h3>
+        <form onsubmit="submitWithdraw(event)" class="space-y-3 text-xs">
+          <select id="wd-method" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+            <option value="bKash Merchant">bKash Merchant (017**-***412)</option>
+            <option value="Nagad Merchant">Nagad Merchant (018**-***901)</option>
+            <option value="City Bank PLC">City Bank PLC (AC-8821****09)</option>
+          </select>
+          <input id="wd-amt" type="number" min="500" max="${state.walletBalance}" required placeholder="৳" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">${t('cancel')}</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">${t('withdrawBtn')}</button>
+          </div>
+        </form>
+      `);
+    }
+    function submitWithdraw(e) {
+      e.preventDefault();
+      const amt = parseFloat(document.getElementById('wd-amt').value) || 0;
+      const method = document.getElementById('wd-method').value;
+      if (amt <= 0 || amt > state.walletBalance) return;
+      state.walletBalance -= amt;
+      state.payouts.unshift({ id:'FIN-'+Math.floor(110+Math.random()*89), method, methodBn: method, account: '017**-***412', amount: amt, status: 'Processing' });
+      closeModal(); renderMainContent(); lucide.createIcons();
+      showToast(state.lang==='bn' ? `${money(amt)} উইথড্র সফল হয়েছে!` : `Withdrawal of ${money(amt)} submitted!`);
+    }
+
+    // ==================== DATA & SELLER DEVELOPMENT ====================
+    function renderDataView() {
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900">${t('selling')} &amp; ${t('avgScore')}</h2>
+            <div class="flex items-center gap-3"><span class="text-xs font-bold text-emerald-600">+${n('25.02')}%</span><button type="button" onclick="exportOrdersCSV()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">${t('exportCsv')}</button></div>
+          </div>
+          <div class="relative h-64"><canvas id="sellingAreaChart"></canvas></div>
+        </div>
+      `;
+    }
+    function renderSellerDevView() {
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <div><div class="text-xs text-slate-500">${t('menus')[7].label}</div><div class="text-2xl font-bold text-blue-600">${n(state.sellerScore.toLocaleString())}</div></div>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            ${state.missions.map((ms, idx) => `
+              <div class="p-3.5 rounded-xl bg-[#F9FAFB] border border-slate-200/70 flex items-center justify-between">
+                <div class="font-semibold text-slate-800">${f(ms,'title')}</div>
+                <button type="button" onclick="claimMission(${idx})" class="px-3 py-1.5 rounded-xl font-semibold ${ms.claimed?'bg-emerald-50 text-emerald-700':'bg-blue-600 text-white'}">${ms.claimed ? t('claimed') : t('claimReward') + n(ms.reward)}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function claimMission(idx) { const m = state.missions[idx]; if (!m || m.claimed) return; m.claimed = true; state.sellerScore += m.reward; renderMainContent(); lucide.createIcons(); showToast(state.lang==='bn'?'বোনাস স্কোর যোগ হয়েছে!':'Score reward claimed!'); }
+
+    function exportOrdersCSV() {
+      const rows = [['Order ID','Customer','Item','Date','Total (BDT)','Status']];
+      state.orders.forEach(o => rows.push([o.id, o.customer, o.item, o.date, o.total, o.status]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'olshop_report.csv'; a.click(); URL.revokeObjectURL(url);
+      showToast(state.lang==='bn'?'রিপোর্ট এক্সপোর্ট সম্পন্ন হয়েছে':'CSV report exported');
+    }
+
+    // ==================== BUYER SERVICES ====================
+    function renderBuyerServicesView() {
+      const custs = state.customers || [];
+      const subs = state.subscribers || [];
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">${t('menus')[9].label} (${n(state.messages.length)})</h2><span class="text-[11px] text-blue-600 font-semibold">${state.lang==='bn'?'আকিরা লাইভ চ্যাট সিঙ্কড':'Akira Live Chat Synced'}</span></div>
+            ${state.messages.map((m, idx) => `
+              <div class="p-3.5 rounded-xl bg-[#F9FAFB] border border-slate-200/70 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-3">
+                  <div><div class="font-bold text-slate-900">${f(m,'buyer')}</div><div class="text-slate-600 mt-0.5">${f(m,'msg')}</div></div>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${m.replied ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${m.replied ? t('repliedDone') : t('processing')}</span>
+                </div>
+                <div class="flex gap-2">
+                  <input id="msg-in-${idx}" type="text" value="${(m.replyText||'').replace(/"/g,'&quot;')}" placeholder="${state.lang==='bn'?'উত্তর লিখুন...':'Write reply...'}" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white outline-none" />
+                  <button type="button" onclick="sendBuyerReply(${idx})" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-semibold">${t('replyBtn')}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-3 text-xs">
+              <h3 class="text-sm font-bold text-slate-900">${state.lang==='bn'?'নিবন্ধিত ক্রেতা':'Registered Customers'} (${n(custs.length)})</h3>
+              ${custs.length ? custs.map(c => `<div class="p-3 rounded-xl bg-[#F9FAFB] border border-slate-200/60 flex justify-between"><div><div class="font-bold text-slate-900">${c.name||'Buyer'}</div><div class="text-slate-500">${c.phone||''} ${c.email?'· '+c.email:''}</div></div><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">Akira</span></div>`).join('') : `<div class="text-slate-400 py-3">${state.lang==='bn'?'এখনো কোনো ক্রেতা রেজিস্টার করেননি।':'No registered customers yet.'}</div>`}
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-3 text-xs">
+              <h3 class="text-sm font-bold text-slate-900">${state.lang==='bn'?'নিউজলেটার সাবস্ক্রাইবার':'Newsletter Subscribers'} (${n(subs.length)})</h3>
+              ${subs.length ? subs.map(em => `<div class="p-2.5 rounded-xl bg-[#F9FAFB] border border-slate-200/60 font-medium text-slate-700">${em}</div>`).join('') : `<div class="text-slate-400 py-3">${state.lang==='bn'?'এখনো কোনো সাবস্ক্রাইবার নেই।':'No subscribers yet.'}</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function sendBuyerReply(idx) {
+      const inp = document.getElementById('msg-in-' + idx);
+      state.messages[idx].replyText = inp ? inp.value : 'Sent';
+      state.messages[idx].replied = true;
+      replyMessageOnApi(state.messages[idx].id, state.messages[idx].replyText);
+      syncToMainWebsite(state.lang==='bn'?'উত্তর আকিরা স্টোরফ্রন্টে পাঠানো হয়েছে!':'Reply synced to Akira storefront!', 'BUYER_REPLY');
+      renderMainContent(); lucide.createIcons();
+    }
+
+    // ==================== LIVE STOREFRONT PREVIEW & WEBSITE SYNC ====================
+    function openLiveStorefrontPreview() {
+      const pubProducts = state.products.filter(p => p.syncWeb && p.status === 'Published');
+      openModal(`
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+          <div><h3 class="text-base font-bold text-slate-900">${t('storePreviewTitle')}</h3><p class="text-xs text-slate-500">${t('storePreviewSub')}</p></div>
+          <button type="button" onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          ${pubProducts.map(p => `
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-[#F9FAFB] flex flex-col justify-between gap-2">
+              <div>
+                ${p.img ? `<img src="${p.img}" class="h-28 w-full rounded-xl object-cover mb-2" />` : `<div class="h-24 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-2"><i data-lucide="shopping-bag" class="w-8 h-8"></i></div>`}
+                <div class="font-bold text-slate-900">${f(p,'name')}</div>
+                <div class="text-slate-500 mt-0.5">${f(p,'desc')}</div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+                <span class="font-bold text-sm text-blue-600">${money(p.price)}</span>
+                <button type="button" onclick="placeStorefrontOrder('${p.id}')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">${t('buyNow')}</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+      lucide.createIcons();
+    }
+
+    function placeStorefrontOrder(prodId) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      const id = 'WEB-' + Math.floor(1000 + Math.random() * 9000);
+      if (p.stock > 0) p.stock -= 1;
+      state.orders.unshift({ id, customer: 'Website Customer', customerBn: 'ওয়েবসাইট ক্রেতা', item: p.name + ' (x1)', itemBn: p.nameBn + ' (১টি)', courier: 'Steadfast', courierBn: 'স্টেডফাস্ট', total: p.price, payment: 'Paid', status: 'Processing', date: '16 Dec 2026', dateBn: '১৬ ডিসে ২০২৬' });
+      closeModal(); syncToMainWebsite(); render();
+      showToast(state.lang==='bn' ? `লাইভ অর্ডার #${n(id)} অ্যাডমিন প্যানেলে যুক্ত হয়েছে!` : `Live order #${id} received in Admin Panel!`);
+    }
+
+    function renderShopSyncView() {
+      const synced = state.products.filter(p => p.syncWeb && p.status === 'Published').length;
+      const isConn = state.connectedStatus && state.connectedStatus.online; const sdkCode = `// Akira ↔ Olshop Live 4-Layer Sync Connector\nconst SYNC_KEY = '${SYNC_KEY}';\nconst ch = new BroadcastChannel('olshop_sync');\n// 1. Read synced products & vouchers:\nconst store = JSON.parse(localStorage.getItem(SYNC_KEY) || '{}');\n// 2. Push new order to Admin Panel:\nch.postMessage({ type: 'NEW_WEBSITE_ORDER', source: 'store', order: { id: 'ORD-BD-9999', customerName: 'Buyer', total: 650, status: 'Processing' } });\n// 3. Ping Admin to verify live link:\nch.postMessage({ type: 'SYNC_PING', source: 'store', ts: Date.now() });`;
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-base font-bold text-slate-900">${t('syncHubTitle')}</h2><p class="text-xs text-slate-500 mt-0.5">${t('syncHubSub')}</p></div><div class="flex items-center gap-2"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${isConn ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}"><span class="w-2 h-2 rounded-full ${isConn ? 'bg-emerald-500 animate-pulse' : 'bg-blue-500'}"></span>${isConn ? (state.lang==='bn' ? 'আকিরা লাইভ কানেক্টেড' : 'Akira Live Connected') : (state.lang==='bn' ? 'ব্রিজ প্রস্তুত (অপেক্ষমান)' : 'Bridge Ready (Standby)')}</span><button type="button" onclick="pingStorefront()" class="px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-semibold">${state.lang==='bn' ? 'সংযোগ পরীক্ষা' : 'Test Link'}</button></div></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('webUrlLabel')}</label><input type="text" value="${state.apiConfig.websiteUrl}" onchange="state.apiConfig.websiteUrl=this.value" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${state.lang==='bn'?'REST API বেস URL':'REST API Base URL'}</label><div class="flex gap-1.5"><input type="text" value="${state.apiConfig.apiBaseUrl}" onchange="state.apiConfig.apiBaseUrl=this.value" class="flex-1 px-3 py-2 rounded-xl border border-slate-200" /><button type="button" onclick="checkApiHealth(true)" class="px-2.5 py-2 rounded-xl ${state.apiOnline?'bg-emerald-600':'bg-slate-900'} text-white font-semibold shrink-0">${state.apiOnline?'API ON':'Check'}</button></div></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${t('apiKeyLabel')}</label><input type="text" value="${state.apiConfig.apiKey}" onchange="state.apiConfig.apiKey=this.value" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-[#F9FAFB] border border-slate-200/70 text-xs">
+            <div class="space-y-1">
+              <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-800"><input type="checkbox" ${state.apiConfig.autoSync?'checked':''} onchange="state.apiConfig.autoSync=this.checked" class="accent-blue-600 w-4 h-4" /><span>${t('autoSyncLabel')}</span></label>
+              <div>${t('product')}: <strong>${n(synced)}</strong> · ${f(state.apiConfig,'lastSync')}</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="syncToMainWebsite(state.lang==='bn'?'ক্যাটালগ সিঙ্ক হয়েছে!':'Catalog synced!')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-semibold">${t('syncNowBtn')}</button>
+              <button type="button" onclick="try{window.open(state.apiConfig.websiteUrl||'akira_storefront_connected.html','_blank');}catch(e){} showToast(state.lang==='bn'?'একই ব্রাউজারে আকিরা স্টোরফ্রন্ট খুলুন':'Open Akira storefront in the same browser to sync live!');" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-semibold inline-flex items-center gap-1">${state.lang==='bn'?'আকিরা লাইভ খুলুন ↗':'Open Akira Live ↗'}</button>
+              <button type="button" onclick="simulateWebsiteOrder()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-semibold">${t('testOrderBtn')}</button>
+              <button type="button" onclick="downloadConnectorJS()" class="px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 font-semibold">${t('downloadSdkBtn')}</button>
+              <button type="button" onclick="exportStoreJSON()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white font-semibold">${t('exportJsonBtn')}</button>
+              <label class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white font-semibold cursor-pointer"><span>${t('importJsonBtn')}</span><input type="file" accept=".json" onchange="importStoreJSON(event)" class="hidden" /></label>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex justify-end"><button type="button" onclick="copySnippet()" class="px-3 py-1 rounded-lg bg-slate-100 text-xs font-semibold">${t('copyCode')}</button></div>
+            <pre id="sdk-code-box" class="bg-slate-900 text-blue-200 p-4 rounded-xl text-[11px] overflow-x-auto">${sdkCode}</pre>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadConnectorJS() {
+      const code = document.getElementById('sdk-code-box').textContent;
+      const blob = new Blob([code], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'olshop-connector.js'; a.click(); URL.revokeObjectURL(url);
+      showToast(state.lang==='bn'?'কানেক্টর জেএস ফাইল ডাউনলোড হয়েছে':'Connector JS downloaded');
+    }
+    function simulateWebsiteOrder() {
+      const rp = state.products[0];
+      const id = 'WEB-' + Math.floor(1000 + Math.random() * 9000);
+      state.orders.unshift({ id, customer: 'Online Buyer', customerBn: 'ওয়েবসাইট ক্রেতা', item: rp.name, itemBn: rp.nameBn, courier: 'Steadfast', courierBn: 'স্টেডফাস্ট', total: rp.price, payment: 'Paid', status: 'Processing', date: '16 Dec 2026', dateBn: '১৬ ডিসে ২০২৬' });
+      syncToMainWebsite(); renderMainContent(); lucide.createIcons();
+      showToast(state.lang==='bn'?'ওয়েবসাইট থেকে নতুন অর্ডার যুক্ত হয়েছে!':'Website order synced!');
+    }
+    function exportStoreJSON() {
+      const blob = new Blob([JSON.stringify({ products: state.products, orders: state.orders, vouchers: state.vouchers }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'olshop_sync.json'; a.click(); URL.revokeObjectURL(url);
+      showToast(state.lang==='bn'?'জেসন ফাইল ডাউনলোড হয়েছে':'JSON exported');
+    }
+    function importStoreJSON(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = e => { try { const d = JSON.parse(e.target.result); if (Array.isArray(d.products)) state.products = d.products; if (Array.isArray(d.orders)) state.orders = d.orders; syncToMainWebsite(); render(); showToast(state.lang==='bn'?'জেসন ইমপোর্ট সম্পন্ন হয়েছে!':'JSON imported!'); } catch (err) { showToast(state.lang==='bn'?'সঠিক জেসন ফাইল নয়':'Invalid JSON file'); } };
+      r.readAsText(file);
+    }
+    function copySnippet() {
+      const txt = document.getElementById('sdk-code-box').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      else { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); }
+      showToast(state.lang==='bn'?'কোড কপি হয়েছে':'Code copied');
+    }
+
+    function renderSettingsView() {
+      if (state.currentSub === 'roles') {
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">${t('menus')[11].subs[1].label}</h2><button type="button" onclick="addAdminRole()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">${t('addAdminBtn')}</button></div>
+            <div class="divide-y divide-slate-100 text-xs">
+              ${state.admins.map((ad, idx) => `
+                <div class="py-3 flex items-center justify-between">
+                  <div><div class="font-bold text-slate-900">${f(ad,'name')}</div><div class="text-slate-500">${f(ad,'role')} · ${ad.perms.join(', ')}</div></div>
+                  <button type="button" onclick="state.admins[${idx}].active=!state.admins[${idx}].active; renderMainContent(); lucide.createIcons();" class="px-2.5 py-1 rounded-full font-semibold ${ad.active?'bg-emerald-50 text-emerald-700':'bg-slate-200 text-slate-600'}">${ad.active?t('active'):t('paused')}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4 max-w-xl text-xs">
+          <h2 class="text-sm font-bold text-slate-900">${t('menus')[11].label}</h2>
+          <div><label class="block font-semibold text-slate-600 mb-1">${t('brand')}</label><input type="text" value="${state.lang==='bn'?state.storeNameBn:state.storeName}" onchange="if(state.lang==='bn'){state.storeNameBn=this.value;}else{state.storeName=this.value;} showToast(state.lang==='bn'?'দোকানের নাম সংরক্ষিত হয়েছে':'Store name saved')" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div><label class="block font-semibold text-slate-600 mb-1">${state.lang==='bn'?'পেমেন্ট নম্বর':'Payment Number'}</label><input type="text" value="${state.storeConfig.paymentNumber}" onchange="state.storeConfig.paymentNumber=this.value; saveConfigOnApi(); syncToMainWebsite(state.lang==='bn'?'পেমেন্ট নম্বর সিঙ্ক হয়েছে':'Payment number synced');" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${state.lang==='bn'?'ঢাকার ভেতরে ডেলিভারি (৳)':'Inside Dhaka (৳)'}</label><input type="number" value="${state.storeConfig.dhakaCharge}" onchange="state.storeConfig.dhakaCharge=Number(this.value||0); saveConfigOnApi(); syncToMainWebsite(state.lang==='bn'?'ডেলিভারি চার্জ সিঙ্ক হয়েছে':'Delivery charge synced');" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">${state.lang==='bn'?'ঢাকার বাইরে ডেলিভারি (৳)':'Outside Dhaka (৳)'}</label><input type="number" value="${state.storeConfig.outsideDhakaCharge}" onchange="state.storeConfig.outsideDhakaCharge=Number(this.value||0); saveConfigOnApi(); syncToMainWebsite(state.lang==='bn'?'ডেলিভারি চার্জ সিঙ্ক হয়েছে':'Delivery charge synced');" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+          </div>
+          <div><label class="block font-semibold text-slate-600 mb-1">${t('adminRole')}</label><input type="text" value="${state.lang==='bn'?state.adminNameBn:state.adminName}" onchange="if(state.lang==='bn'){state.adminNameBn=this.value;}else{state.adminName=this.value;} renderSidebar(); showToast(state.lang==='bn'?'অ্যাডমিন নাম সংরক্ষিত হয়েছে':'Admin name saved')" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+        </div>
+      `;
+    }
+    function addAdminRole() { state.admins.push({ name:'Staff '+ (state.admins.length+1), nameBn:'স্টাফ ' + n(state.admins.length+1), role:'Support', roleBn:'সাপোর্ট', perms:['Orders'], active:true }); renderMainContent(); lucide.createIcons(); showToast(state.lang==='bn'?'নতুন অ্যাডমিন যোগ হয়েছে':'New admin added'); }
+
+    function toggleNotifications() {
+      document.getElementById('notif-dot').classList.add('hidden');
+      openModal(`
+        <div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold text-slate-900">${t('notifTitle')}</h3><button type="button" onclick="closeModal()" class="text-xs text-slate-500">${t('close')}</button></div>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-blue-50 text-blue-900">${t('notif1')}</div>
+          <div class="p-3 rounded-xl bg-amber-50 text-amber-900">${t('notif2')}</div>
+          <div class="p-3 rounded-xl bg-slate-100 text-slate-800">${t('notif3')}</div>
+        </div>
+      `);
+    }
+    function openModal(html) { const r = document.getElementById('modal-root'); document.getElementById('modal-card').innerHTML = html; r.classList.remove('hidden'); r.classList.add('flex'); }
+    function closeModal() { const r = document.getElementById('modal-root'); r.classList.add('hidden'); r.classList.remove('flex'); }
+    let toastTimer;
+    function showToast(msg) { const r = document.getElementById('toast-root'); document.getElementById('toast-msg').textContent = msg; r.classList.remove('hidden'); r.classList.add('flex'); clearTimeout(toastTimer); toastTimer = setTimeout(() => { r.classList.add('hidden'); r.classList.remove('flex'); }, 2600); }
+
+    window.addEventListener('DOMContentLoaded', () => { hydrateFromSharedStore(); syncToMainWebsite(); render(); setTimeout(() => { broadcastSyncEvent('SYNC_PING', { ts: Date.now() }); checkApiHealth(false); connectAdminRealtimeStream(); }, 400); });
+  </script>
+</body>
+</html>
