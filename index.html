@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
@@ -70,7 +70,7 @@
       </div>
 
       <!-- Right Icons (Wishlist, Account, Cart) -->
-      <div class="order-2 md:order-3 flex items-center gap-2 sm:gap-3">
+      <div class="order-2 md:order-3 flex items-center gap-2 sm:gap-3"><span id="admin-sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Sync Ready</span>
         <button type="button" onclick="toggleWishlistFilter()" title="Wishlist" class="relative p-2 rounded-full hover:bg-slate-100 text-slate-800 hover:text-[#c8102e] transition">
           <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           <span id="wishlist-badge" class="hidden absolute -top-0.5 -right-0.5 px-1.5 py-0.2 rounded-full bg-[#c8102e] text-white text-[9px] font-extrabold">0</span>
@@ -100,6 +100,9 @@
       </div>
     </div>
   </header>
+
+  <!-- Live Synced Campaign Strip -->
+  <div id="live-campaign-banner" class="hidden bg-gradient-to-r from-[#0f172a] via-[#c8102e] to-[#0f172a] text-white text-xs font-bold text-center py-2 px-4"></div>
 
   <!-- Main Content -->
   <main id="top" class="flex-1 w-full">
@@ -291,7 +294,7 @@
               <p class="text-xs text-slate-600">Get exclusive deals, new book releases, and tech offers straight to your inbox.</p>
             </div>
           </div>
-          <form onsubmit="event.preventDefault(); this.reset(); showToast('Subscribed to Akira updates!');" class="flex w-full md:w-auto gap-2">
+          <form onsubmit="handleNewsletterSubscribe(event)" class="flex w-full md:w-auto gap-2">
             <input type="email" required placeholder="Your email address" class="flex-1 md:w-64 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:border-[#c8102e] focus:outline-none" />
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#c8102e] hover:bg-[#a80c25] text-white text-xs font-extrabold shrink-0 transition">
               Subscribe
@@ -509,7 +512,7 @@
 
     <div class="border-t border-slate-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-        <span>© 2026 Akira Bangladesh. All rights reserved.</span>
+        <span>© 2026 Akira Bangladesh. All rights reserved.</span><button type="button" onclick="openLinkedAdmin()" class="ml-3 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-[#c8102e] text-white font-bold transition">Admin Panel ↗</button>
         <div class="flex items-center gap-4">
           <button type="button" onclick="openReturnPolicyModal()" class="hover:text-slate-300">Return Policy</button>
           <button type="button" onclick="openTrackOrderModal()" class="hover:text-slate-300">Order Tracking</button>
@@ -526,6 +529,26 @@
       </button>
       <div id="modal-body"></div>
     </div>
+  </div>
+
+  
+  <!-- Floating Live Support Chat Button (Synced to Olshop Admin Buyer Services) -->
+  <button type="button" onclick="toggleSupportChat()" title="Live Support" class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-950 hover:bg-[#c8102e] text-white text-xs font-extrabold shadow-lg transition">
+    <span>💬</span>
+    <span class="hidden sm:inline">Live Support</span>
+  </button>
+  <div id="support-chat-box" class="hidden fixed bottom-16 left-5 z-50 w-80 max-w-[90vw] rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
+    <div class="bg-slate-950 text-white px-4 py-3 flex items-center justify-between text-xs font-bold">
+      <span>Akira Live Support</span>
+      <button type="button" onclick="toggleSupportChat()" class="text-slate-300 hover:text-white">✕</button>
+    </div>
+    <div id="support-chat-messages" class="p-3 space-y-2 max-h-60 overflow-y-auto bg-slate-50 text-xs">
+      <div class="text-slate-400 text-center py-3">Send a message — it goes live to Admin Panel!</div>
+    </div>
+    <form onsubmit="submitBuyerSupportMessage(event)" class="p-2.5 border-t border-slate-200 flex gap-2 bg-white">
+      <input id="support-chat-input" required placeholder="Type your message..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:border-[#c8102e] focus:outline-none" />
+      <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#c8102e] text-white text-xs font-bold">Send</button>
+    </form>
   </div>
 
   <!-- Toast Notification -->
@@ -695,50 +718,235 @@
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    let LIVE_PRODUCTS = [...DEFAULT_PRODUCTS];
+    let SYNCED_VOUCHERS = [];
+    let SYNCED_CAMPAIGNS = [];
+    let STORE_MESSAGES = [];
+    let STORE_SUBSCRIBERS = [];
+    let STORE_CONFIG = { paymentNumber: PAYMENT_NUMBER, dhakaCharge: 70, outsideDhakaCharge: 120 };
+    let adminConnected = false;
+
+
+    const API_BASE_URL = (location.protocol.startsWith('http') && location.host) ? `${location.origin}/api` : 'http://localhost:4000/api';
+    let apiServerOnline = false;
+
+    async function storeApiRequest(path, method = 'GET', body = null) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2200);
+      try {
+        const res = await fetch(`${API_BASE_URL}${path}`, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: body ? JSON.stringify(body) : undefined,
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        apiServerOnline = true;
+        return await res.json();
+      } catch (e) {
+        clearTimeout(timer);
+        apiServerOnline = false;
+        return null;
+      }
+    }
+
+    async function syncStoreFromApi() {
+      const data = await storeApiRequest('/sync', 'GET');
+      if (data && data.ok) {
+        applyAdminPayload(data);
+        updateConnectionDot(true);
+        updateBadges();
+        renderLiveCampaignBanner();
+        renderSupportChatMessages();
+        syncPageView();
+      }
+    }
+
+    let storeSse = null;
+    function connectStoreRealtimeStream() {
+      if (storeSse) { try { storeSse.close(); } catch (e) {} }
+      try {
+        storeSse = new EventSource(`${API_BASE_URL}/events`);
+        storeSse.onmessage = async (ev) => {
+          try {
+            const msg = JSON.parse(ev.data || '{}');
+            if (msg.type === 'CONNECTED') {
+              apiServerOnline = true;
+              updateConnectionDot(true);
+              return;
+            }
+            // Any server change immediately updates Akira Storefront live!
+            await syncStoreFromApi(); connectStoreRealtimeStream();
+          } catch (e) {}
+        };
+        storeSse.onerror = () => {
+          try { storeSse.close(); } catch (e) {}
+          storeSse = null;
+        };
+      } catch (e) {}
+    }
+
+    function normalizeProductFromAdmin(p) {
+      if (!p || !p.id) return null;
+      return {
+        id: p.id,
+        title: p.title || p.nameBn || p.name || 'Product',
+        author: p.author || '',
+        category: p.category || 'Electronics',
+        bookSub: p.bookSub || '',
+        price: Number(p.price || 0),
+        oldPrice: p.oldPrice || (p.regularPrice && p.regularPrice > p.price ? Number(p.regularPrice) : null),
+        rating: p.rating || 4.8,
+        badge: p.badge || (p.stock === 0 ? 'Out of Stock' : 'Featured'),
+        stock: typeof p.stock === 'number' ? p.stock : 20,
+        accent: p.accent || '#c8102e',
+        img: p.img || ''
+      };
+    }
+
+    function applyAdminPayload(data) {
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data.products) && data.products.length > 0) {
+        const mapped = data.products
+          .filter(p => p.status !== 'Draft' && p.status !== 'Blocked' && p.syncWeb !== false)
+          .map(normalizeProductFromAdmin)
+          .filter(Boolean);
+        if (mapped.length > 0) {
+          LIVE_PRODUCTS = mapped;
+        }
+      }
+      if (Array.isArray(data.vouchers)) {
+        SYNCED_VOUCHERS = data.vouchers.filter(v => v && v.active !== false);
+      }
+      if (Array.isArray(data.campaigns)) {
+        SYNCED_CAMPAIGNS = data.campaigns.filter(c => c && c.joined);
+        renderLiveCampaignBanner();
+      }
+      if (data.storeConfig && typeof data.storeConfig === 'object') {
+        STORE_CONFIG = { ...STORE_CONFIG, ...data.storeConfig };
+      }
+      if (Array.isArray(data.messages)) {
+        STORE_MESSAGES = data.messages;
+        renderSupportChatMessages();
+      }
+      if (Array.isArray(data.subscribers)) {
+        STORE_SUBSCRIBERS = data.subscribers;
+      }
+      if (Array.isArray(data.orders) && data.orders.length > 0) {
+        data.orders.forEach(ao => {
+          const idx = state.orders.findIndex(o => o.id === ao.id);
+          if (idx >= 0) {
+            state.orders[idx] = { ...state.orders[idx], status: ao.status || state.orders[idx].status, payment: ao.payment || state.orders[idx].payment };
+          } else {
+            state.orders.unshift({
+              ...ao,
+              customerName: ao.customerName || ao.customer || 'Online Buyer',
+              total: Number(ao.total || 0),
+              status: ao.status || 'Processing'
+            });
+          }
+        });
+      }
+      if (Array.isArray(data.customers)) state.customers = data.customers;
+      if (Array.isArray(data.cart)) state.cart = data.cart;
+      if (Array.isArray(data.wishlist)) state.wishlist = data.wishlist;
+      if (data.activeCustomer) state.activeCustomer = data.activeCustomer;
+    }
+
+    function getActiveProducts() {
+      return LIVE_PRODUCTS.length ? LIVE_PRODUCTS : DEFAULT_PRODUCTS;
+    }
+
     function loadSyncState() {
       try {
         const raw = localStorage.getItem(SYNC_STORAGE_KEY);
         if (!raw) return;
         const data = JSON.parse(raw);
-        if (Array.isArray(data.orders)) state.orders = data.orders;
-        if (Array.isArray(data.customers)) state.customers = data.customers;
-        if (Array.isArray(data.cart)) state.cart = data.cart;
-        if (Array.isArray(data.wishlist)) state.wishlist = data.wishlist;
-        if (data.activeCustomer) state.activeCustomer = data.activeCustomer;
+        applyAdminPayload(data);
       } catch (e) {}
     }
 
-    function persistSyncState(eventType) {
+    function updateConnectionDot(isOnline) {
+      adminConnected = !!isOnline;
+      const dot = document.getElementById('admin-sync-badge');
+      if (dot) {
+        dot.className = isOnline
+          ? 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold'
+          : 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold';
+        dot.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}"></span>${isOnline ? 'Admin Linked' : 'Sync Ready'}`;
+      }
+    }
+
+    function broadcastFromStore(type, payload) {
+      if (syncChannel) { try { syncChannel.postMessage({ type, source: 'store', payload }); } catch (e) {} }
       try {
+        if (window.opener && !window.opener.closed) window.opener.postMessage({ type, source: 'store', payload }, '*');
+        if (window.parent && window.parent !== window) window.parent.postMessage({ type, source: 'store', payload }, '*');
+      } catch (e) {}
+    }
+
+    function persistSyncState(eventType, extraOrder) {
+      try {
+        let existing = {};
+        try { existing = JSON.parse(localStorage.getItem(SYNC_STORAGE_KEY) || '{}'); } catch (e) {}
         const payload = {
+          ...existing,
+          source: 'store',
+          lastStorePing: Date.now(),
           orders: state.orders,
           customers: state.customers,
           cart: state.cart,
           wishlist: state.wishlist,
           activeCustomer: state.activeCustomer,
+          messages: STORE_MESSAGES,
+          subscribers: STORE_SUBSCRIBERS,
           updatedAt: new Date().toISOString()
         };
         localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(payload));
-        if (syncChannel) {
-          syncChannel.postMessage({ type: eventType || 'STORE_UPDATED', payload });
+        if (extraOrder && syncChannel) {
+          try { syncChannel.postMessage({ type: 'NEW_WEBSITE_ORDER', source: 'store', order: extraOrder }); } catch (e) {}
         }
+        broadcastFromStore(eventType || 'STORE_UPDATED', payload);
       } catch (e) {}
+    }
+
+    function handleAdminMessage(data) {
+      if (!data || data.source === 'store') return;
+      if (data.type === 'SYNC_PING') {
+        updateConnectionDot(true);
+        broadcastFromStore('SYNC_PONG', { ts: Date.now() });
+        return;
+      }
+      if (data.type === 'SYNC_PONG') {
+        updateConnectionDot(true);
+        return;
+      }
+      if (data.payload) {
+        updateConnectionDot(true);
+        applyAdminPayload(data.payload);
+        updateBadges();
+        syncPageView();
+      }
     }
 
     function initSyncChannel() {
       try {
         if ('BroadcastChannel' in window) {
           syncChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
-          syncChannel.onmessage = (event) => {
-            if (event && event.data && event.data.payload) {
-              const p = event.data.payload;
-              if (Array.isArray(p.orders)) state.orders = p.orders;
-              if (Array.isArray(p.customers)) state.customers = p.customers;
-              updateBadges();
-            }
-          };
+          syncChannel.onmessage = (event) => handleAdminMessage(event.data);
         }
       } catch (e) {}
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === SYNC_STORAGE_KEY && ev.newValue) {
+          try {
+            const parsed = JSON.parse(ev.newValue);
+            if (parsed && parsed.source === 'admin') handleAdminMessage({ type: 'CATALOG_SYNC', source: 'admin', payload: parsed });
+          } catch (e) {}
+        }
+      });
+      window.addEventListener('message', (ev) => handleAdminMessage(ev.data));
+      setTimeout(() => { broadcastFromStore('SYNC_PING', { ts: Date.now() }); syncStoreFromApi(); connectStoreRealtimeStream(); }, 300);
     }
 
     function getCategoryIconSvg(cat) {
@@ -924,7 +1132,7 @@
               </button>
             </div>
             <div class="h-32 sm:h-36 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center mb-3 overflow-hidden">
-              ${isBook ? renderBookCoverSvg(item) : `<div class="text-[#c8102e] scale-125">${getCategoryIconSvg(item.category)}</div>`}
+              ${item.img ? `<img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" />` : (isBook ? renderBookCoverSvg(item) : `<div class="text-[#c8102e] scale-125">${getCategoryIconSvg(item.category)}</div>`)}
             </div>
             <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">${escapeHtml(item.category)}</div>
             <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 line-clamp-2 group-hover:text-[#c8102e] transition">
@@ -940,9 +1148,9 @@
               </div>
               <span class="text-[11px] font-bold text-amber-600">★ ${item.rating}</span>
             </div>
-            <button type="button" onclick="event.stopPropagation(); addToCart('${escapeHtml(item.id)}')" class="w-full py-2 rounded-xl bg-slate-950 hover:bg-[#c8102e] text-white text-xs font-bold transition">
-              Add to Cart
-            </button>
+            ${(item.stock === 0)
+              ? `<button type="button" disabled class="w-full py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">Out of Stock</button>`
+              : `<button type="button" onclick="event.stopPropagation(); addToCart('${escapeHtml(item.id)}')" class="w-full py-2 rounded-xl bg-slate-950 hover:bg-[#c8102e] text-white text-xs font-bold transition">Add to Cart</button>`}
           </div>
         </article>
       `;
@@ -954,7 +1162,7 @@
       const subtext = document.getElementById('products-subtext');
       if (!grid) return;
 
-      let list = [...DEFAULT_PRODUCTS];
+      let list = [...getActiveProducts()];
       if (state.wishlistOnly) {
         list = list.filter((p) => state.wishlist.includes(p.id));
         if (heading) heading.textContent = 'My Wishlist';
@@ -1036,7 +1244,7 @@
         `).join('');
       }
 
-      let books = DEFAULT_PRODUCTS.filter((p) => BOOK_CATEGORY_TRIGGERS.has(p.category));
+      let books = getActiveProducts().filter((p) => BOOK_CATEGORY_TRIGGERS.has(p.category));
       if (state.activeCategory !== 'বই') {
         const exact = books.filter((p) => p.category === state.activeCategory);
         if (exact.length) books = exact;
@@ -1071,7 +1279,7 @@
       const crumbTitle = document.getElementById('pdp-breadcrumb-title');
       if (!container) return;
 
-      const product = DEFAULT_PRODUCTS.find((p) => p.id === state.selectedProductId);
+      const product = getActiveProducts().find((p) => p.id === state.selectedProductId);
       if (!product) {
         state.selectedProductId = null;
         syncPageView();
@@ -1086,7 +1294,7 @@
       container.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           <div class="md:col-span-5 rounded-2xl bg-slate-50 border border-slate-200 p-8 flex items-center justify-center min-h-[240px]">
-            ${isBook ? renderBookCoverSvg(product) : `<div class="text-[#c8102e] scale-[2]">${getCategoryIconSvg(product.category)}</div>`}
+            ${product.img ? `<img src="${escapeHtml(product.img)}" alt="${escapeHtml(product.title)}" class="max-h-[280px] rounded-xl object-contain" />` : (isBook ? renderBookCoverSvg(product) : `<div class="text-[#c8102e] scale-[2]">${getCategoryIconSvg(product.category)}</div>`)}
           </div>
           <div class="md:col-span-7 space-y-4">
             <div class="flex flex-wrap items-center gap-2">
@@ -1094,19 +1302,30 @@
               <span class="text-xs font-semibold text-slate-500">Category: ${escapeHtml(product.category)}</span>
             </div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">${escapeHtml(product.title)}</h1>
-            ${product.author ? `<p class="text-sm font-semibold text-slate-600">Author: <span class="text-[#c8102e]">${escapeHtml(product.author)}</span></p>` : ''}
+            ${product.author ? `<p class="text-sm font-semibold text-slate-600">লেখক / Author: <span class="text-[#c8102e]">${escapeHtml(product.author)}</span></p>` : ''}
             <div class="flex items-center gap-3 text-xs font-bold text-slate-600">
-              <span class="text-amber-600">★ ${product.rating} Rating</span>
+              <span class="text-amber-500">★★★★★ ${product.rating}</span>
               <span>•</span>
-              <span class="text-emerald-700">In Stock (${product.stock || 20} available)</span>
+              <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">In Stock (${product.stock || 20} available)</span>
             </div>
             <div class="flex items-baseline gap-2.5 pt-1">
-              <span class="text-2xl sm:text-3xl font-extrabold text-[#c8102e]">${formatBDT(product.price)}</span>
+              <span class="text-2xl sm:text-3xl font-extrabold text-slate-950">${formatBDT(product.price)}</span>
               ${product.oldPrice ? `<span class="text-sm text-slate-400 line-through">${formatBDT(product.oldPrice)}</span>` : ''}
+              ${product.oldPrice ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">Save ${formatBDT(product.oldPrice - product.price)}</span>` : ''}
             </div>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              100% authentic product with fast home delivery across Dhaka (${formatBDT(70)}) and outside Dhaka (${formatBDT(120)}). Pay via bKash, Nagad, Rocket, or Cash on Delivery.
-            </p>
+
+            <!-- Reference-Style Info Tabs (Summary, Specification, Reviews) -->
+            <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50">
+              <div class="grid grid-cols-3 border-b border-slate-200 bg-white text-xs font-extrabold text-center">
+                <button type="button" onclick="switchPdpTab('summary')" id="pdp-tab-summary" class="py-2.5 text-[#c8102e] border-b-2 border-[#c8102e]">সারসংক্ষেপ</button>
+                <button type="button" onclick="switchPdpTab('spec')" id="pdp-tab-spec" class="py-2.5 text-slate-600 hover:text-slate-900">স্পেসিফিকেশন</button>
+                <button type="button" onclick="switchPdpTab('reviews')" id="pdp-tab-reviews" class="py-2.5 text-slate-600 hover:text-slate-900">Reviews (4.9 ★)</button>
+              </div>
+              <div id="pdp-tab-panel" class="p-3.5 text-xs text-slate-700 leading-relaxed space-y-2">
+                <p>১০০% অরিজিনাল পণ্য। ঢাকা শহরে ডেলিভারি চার্জ ${formatBDT(70)} এবং ঢাকার বাইরে ${formatBDT(120)}। bKash, Nagad, Rocket, Visa/Mastercard অথবা Cash on Delivery-তে সহজেই অর্ডার করুন।</p>
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center gap-3 pt-2">
               <div class="inline-flex items-center rounded-xl border border-slate-300 bg-slate-50">
                 <button type="button" onclick="changeDetailQty(-1)" class="px-3 py-2 text-sm font-extrabold text-slate-700">−</button>
@@ -1125,11 +1344,21 @@
             </div>
           </div>
         </div>
+
+        <!-- Sticky Bottom Buy Now & Add to Cart Bar on Mobile (Reference Video Style) -->
+        <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-3 py-2.5 flex items-center gap-2.5 shadow-lg">
+          <button type="button" onclick="addToCart('${escapeHtml(product.id)}', state.detailQty); openCartModal();" class="flex-1 py-2.5 rounded-xl bg-[#c8102e] text-white text-xs font-extrabold">
+            Buy Now
+          </button>
+          <button type="button" onclick="addToCart('${escapeHtml(product.id)}', state.detailQty)" class="flex-1 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-extrabold">
+            Add to Cart
+          </button>
+        </div>
       `;
 
       if (relatedGrid) {
-        const related = DEFAULT_PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 4);
-        const fallback = related.length ? related : DEFAULT_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
+        const related = getActiveProducts().filter((p) => p.id !== product.id && p.category === product.category).slice(0, 4);
+        const fallback = related.length ? related : getActiveProducts().filter((p) => p.id !== product.id).slice(0, 4);
         relatedGrid.innerHTML = fallback.map((r) => renderProductCardHtml(r)).join('');
       }
     }
@@ -1197,133 +1426,26 @@
       renderProductDetailPage();
     }
 
-    function handleSearchInput(val) {
-      state.searchQuery = val;
-      if (state.selectedProductId) state.selectedProductId = null;
-      syncPageView();
-    }
+    function switchPdpTab(tab) {
+      const panel = document.getElementById('pdp-tab-panel');
+      const tSummary = document.getElementById('pdp-tab-summary');
+      const tSpec = document.getElementById('pdp-tab-spec');
+      const tReviews = document.getElementById('pdp-tab-reviews');
+      if (!panel) return;
 
-    function handleSortChange(val) {
-      state.sortBy = val;
-      renderProducts();
-    }
+      [tSummary, tSpec, tReviews].forEach((btn) => {
+        if (btn) btn.className = 'py-2.5 text-slate-600 hover:text-slate-900';
+      });
 
-    function toggleWishlistFilter() {
-      state.selectedProductId = null;
-      state.wishlistOnly = !state.wishlistOnly;
-      syncPageView();
-    }
-
-    function selectBookSubCategory(subName) {
-      bookState.subCategory = subName;
-      renderBookHub();
-    }
-
-    function setBookQuickTag(tag) {
-      bookState.quickTag = bookState.quickTag === tag ? '' : tag;
-      renderBookHub();
-    }
-
-    function cycleBookSort() {
-      const order = ['default', 'price-asc', 'price-desc'];
-      const next = order[(order.indexOf(bookState.sort) + 1) % order.length];
-      bookState.sort = next;
-      const chip = document.getElementById('book-sort-chip');
-      if (chip) chip.textContent = next === 'price-asc' ? 'Price ↑' : next === 'price-desc' ? 'Price ↓' : 'Sort';
-      renderBookHub();
-    }
-
-    function applyBookSort(val) {
-      bookState.sort = val;
-      renderBookHub();
-    }
-
-    function updateBookPriceLabel(val) {
-      bookState.maxPrice = Number(val);
-      const lbl = document.getElementById('book-price-label');
-      if (lbl) lbl.textContent = formatBDT(val);
-    }
-
-    function toggleBookSidebarFilter() {
-      const aside = document.getElementById('book-desktop-sidebar');
-      if (aside) aside.classList.toggle('hidden');
-    }
-
-    function resetBookHubFilters() {
-      bookState.subCategory = 'All';
-      bookState.quickTag = '';
-      bookState.sort = 'default';
-      bookState.maxPrice = 2000;
-      const range = document.getElementById('book-max-price');
-      if (range) range.value = 2000;
-      updateBookPriceLabel(2000);
-      renderBookHub();
-    }
-
-    function openAuthorsModal() {
-      const authors = ['হুমায়ূন আহমেদ', 'মুহম্মদ জাফর ইকবাল', 'আহমদ ছফা', 'সৈয়দ মুজতবা আলী', 'সৈয়দ ওয়ালীউল্লাহ', 'মাওলানা সাফিউর রহমান'];
-      openModal(`
-        <h3 class="text-base font-extrabold text-slate-900 mb-3">Popular Authors</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          ${authors.map((a) => `
-            <button type="button" onclick="closeModal(); handleSearchInput('${escapeHtml(a)}');" class="p-3 rounded-xl border border-slate-200 hover:border-[#c8102e] text-left text-xs font-bold text-slate-800">
-              ✒ ${escapeHtml(a)}
-            </button>
-          `).join('')}
-        </div>
-      `);
-    }
-
-    function toggleWishlist(productId) {
-      const idx = state.wishlist.indexOf(productId);
-      if (idx >= 0) {
-        state.wishlist.splice(idx, 1);
-        showToast('Removed from wishlist');
+      if (tab === 'spec') {
+        if (tSpec) tSpec.className = 'py-2.5 text-[#c8102e] border-b-2 border-[#c8102e]';
+        panel.innerHTML = `<div class="space-y-1"><div>• ব্র্যান্ড/স্টোর: <strong>Akira Bangladesh</strong></div><div>• ডেলিভারি সময়: ২–৪ কার্যদিবস</div><div>• পেমেন্ট: bKash, Nagad, Rocket, Card & COD</div></div>`;
+      } else if (tab === 'reviews') {
+        if (tReviews) tReviews.className = 'py-2.5 text-[#c8102e] border-b-2 border-[#c8102e]';
+        panel.innerHTML = `<div class="space-y-1.5"><div class="font-bold text-slate-900">★★★★★ 4.9 / 5.0 (Verified Buyers)</div><p>"খুবই ভালো মানের পণ্য ও দ্রুত ডেলিভারি পেয়েছি। ধন্যবাদ Akira।"</p></div>`;
       } else {
-        state.wishlist.push(productId);
-        showToast('Added to wishlist ♥');
-      }
-      persistSyncState('WISHLIST_UPDATED');
-      updateBadges();
-      if (!state.selectedProductId && !isBookViewActive()) renderProducts();
-    }
-
-    function addToCart(productId, qty = 1) {
-      const product = DEFAULT_PRODUCTS.find((p) => p.id === productId);
-      if (!product) return;
-      const existing = state.cart.find((c) => c.id === productId);
-      if (existing) {
-        existing.qty += qty;
-      } else {
-        state.cart.push({ id: product.id, title: product.title, price: product.price, qty });
-      }
-      persistSyncState('CART_UPDATED');
-      updateBadges();
-      showToast(`Added "${product.title}" to cart`);
-    }
-
-    function updateCartQty(productId, delta) {
-      const idx = state.cart.findIndex((c) => c.id === productId);
-      if (idx < 0) return;
-      state.cart[idx].qty += delta;
-      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-      persistSyncState('CART_UPDATED');
-      updateBadges();
-      openCartModal();
-    }
-
-    function updateBadges() {
-      const cartBadge = document.getElementById('cart-badge');
-      const wishBadge = document.getElementById('wishlist-badge');
-      const authBtn = document.getElementById('auth-nav-btn');
-      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
-      if (cartBadge) cartBadge.textContent = String(totalItems);
-      if (wishBadge) {
-        wishBadge.textContent = String(state.wishlist.length);
-        wishBadge.classList.toggle('hidden', state.wishlist.length === 0);
-      }
-      if (authBtn) {
-        authBtn.textContent = state.activeCustomer ? `Hi, ${state.activeCustomer.name.split(' ')[0]}` : 'Login / Register';
+        if (tSummary) tSummary.className = 'py-2.5 text-[#c8102e] border-b-2 border-[#c8102e]';
+        panel.innerHTML = `<p>১০০% অরিজিনাল পণ্য। ঢাকা শহরে ডেলিভারি চার্জ ${formatBDT(70)} এবং ঢাকার বাইরে ${formatBDT(120)}। bKash, Nagad, Rocket, Visa/Mastercard অথবা Cash on Delivery-তে সহজেই অর্ডার করুন।</p>`;
       }
     }
 
@@ -1413,6 +1535,11 @@
                 <input name="trxId" placeholder="Transaction ID (TrxID)" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-white" />
               </div>
             </div>
+            <div class="flex gap-2">
+              <input id="voucher-input" name="voucherCode" placeholder="Voucher Code (e.g., OLSHOP20 / FREESHIP)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white uppercase" />
+              <button type="button" onclick="applyStoreVoucher(${subtotal})" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold">Apply</button>
+            </div>
+            <div id="voucher-feedback" class="hidden text-[11px] font-bold text-emerald-700"></div>
             <div id="checkout-total-box" class="flex items-center justify-between font-extrabold text-sm text-slate-900 pt-1">
               <span>Payable Total (incl. ৳70 delivery):</span>
               <span class="text-[#c8102e]">${formatBDT(subtotal + 70)}</span>
@@ -1425,6 +1552,26 @@
       `);
     }
 
+    let appliedVoucher = null;
+    function applyStoreVoucher(subtotal) {
+      const code = (document.getElementById('voucher-input')?.value || '').trim().toUpperCase();
+      const fb = document.getElementById('voucher-feedback');
+      const v = SYNCED_VOUCHERS.find(x => (x.code || '').toUpperCase() === code) ||
+        (code === 'OLSHOP20' ? { code: 'OLSHOP20', discount: '20% OFF', minSpend: 1000 } :
+         code === 'FREESHIP' ? { code: 'FREESHIP', discount: 'Free Delivery', minSpend: 500 } : null);
+      if (!fb) return;
+      fb.classList.remove('hidden');
+      if (!v || subtotal < (v.minSpend || 0)) {
+        appliedVoucher = null;
+        fb.className = 'text-[11px] font-bold text-[#c8102e]';
+        fb.textContent = !v ? 'Invalid voucher code.' : `Minimum spend ${formatBDT(v.minSpend)} required.`;
+      } else {
+        appliedVoucher = v;
+        fb.className = 'text-[11px] font-bold text-emerald-700';
+        fb.textContent = `Voucher ${v.code} applied (${v.discount})!`;
+      }
+      updateCheckoutSummary(subtotal);
+    }
     function toggleMobileWalletFields(method) {
       const box = document.getElementById('wallet-fields');
       if (box) box.classList.toggle('hidden', method === 'Cash on Delivery');
@@ -1432,12 +1579,21 @@
 
     function updateCheckoutSummary(subtotal) {
       const zone = document.getElementById('checkout-zone')?.value || 'inside_dhaka';
-      const charge = zone === 'inside_dhaka' ? 70 : 120;
+      let charge = zone === 'inside_dhaka' ? Number(STORE_CONFIG.dhakaCharge || 70) : Number(STORE_CONFIG.outsideDhakaCharge || 120);
+      let discount = 0;
+      if (appliedVoucher) {
+        const dStr = String(appliedVoucher.discount || '').toUpperCase();
+        if (dStr.includes('FREE')) charge = 0;
+        else {
+          const m = dStr.match(/(\d+)%/);
+          if (m) discount = Math.round(subtotal * (Number(m[1]) / 100));
+        }
+      }
       const box = document.getElementById('checkout-total-box');
       if (box) {
         box.innerHTML = `
-          <span>Payable Total (incl. ${formatBDT(charge)} delivery):</span>
-          <span class="text-[#c8102e]">${formatBDT(subtotal + charge)}</span>
+          <span>Payable Total (${discount ? 'Saved ' + formatBDT(discount) + ', ' : ''}incl. ${formatBDT(charge)} delivery):</span>
+          <span class="text-[#c8102e]">${formatBDT(Math.max(0, subtotal - discount + charge))}</span>
         `;
       }
     }
@@ -1446,8 +1602,18 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       const zone = fd.get('zone');
-      const deliveryCharge = zone === 'inside_dhaka' ? 70 : 120;
+      let deliveryCharge = zone === 'inside_dhaka' ? Number(STORE_CONFIG.dhakaCharge || 70) : Number(STORE_CONFIG.outsideDhakaCharge || 120);
       const subtotal = state.cart.reduce((s, item) => s + item.price * item.qty, 0);
+      let voucherDiscount = 0;
+      const voucherCode = appliedVoucher ? appliedVoucher.code : '';
+      if (appliedVoucher) {
+        const dStr = String(appliedVoucher.discount || '').toUpperCase();
+        if (dStr.includes('FREE')) deliveryCharge = 0;
+        else {
+          const m = dStr.match(/(\d+)%/);
+          if (m) voucherDiscount = Math.round(subtotal * (Number(m[1]) / 100));
+        }
+      }
       const orderId = 'ORD-BD-' + Math.floor(1000 + Math.random() * 9000);
       const newOrder = {
         id: orderId,
@@ -1460,13 +1626,24 @@
         senderNumber: String(fd.get('senderNumber') || '').trim(),
         trxId: String(fd.get('trxId') || '').trim(),
         status: 'Order Placed',
-        total: subtotal + deliveryCharge,
+        total: Math.max(0, subtotal - voucherDiscount + deliveryCharge),
+        voucherCode,
         createdAt: new Date().toISOString(),
         items: [...state.cart]
       };
+      newOrder.customer = newOrder.customerName;
+      newOrder.item = newOrder.items.map(i => `${i.title} (x${i.qty})`).join(', ');
+      newOrder.payment = newOrder.paymentMethod !== 'Cash on Delivery' && newOrder.trxId ? 'Paid' : 'Not yet paid';
+      newOrder.courier = newOrder.zone === 'outside_dhaka' ? 'RedX' : 'Steadfast';
       state.orders.unshift(newOrder);
+      newOrder.items.forEach(it => {
+        const prod = LIVE_PRODUCTS.find(p => p.id === it.id);
+        if (prod) prod.stock = Math.max(0, (prod.stock || 0) - (it.qty || 1));
+      });
       state.cart = [];
-      persistSyncState('ORDER_PLACED');
+      appliedVoucher = null;
+      storeApiRequest('/orders', 'POST', newOrder);
+      persistSyncState('ORDER_PLACED', newOrder);
       updateBadges();
       openModal(`
         <div class="text-center py-4 space-y-3">
@@ -1576,6 +1753,7 @@
       const idx = state.customers.findIndex((c) => c.phone === customer.phone);
       if (idx >= 0) state.customers[idx] = customer;
       else state.customers.push(customer);
+      storeApiRequest('/customers', 'POST', customer);
       persistSyncState('CUSTOMER_REGISTERED');
       updateBadges();
       closeModal();
@@ -1590,10 +1768,237 @@
       showToast('Logged out');
     }
 
+    // Update header badges for cart, wishlist, and active customer account
+    function updateBadges() {
+      const cartBadge = document.getElementById('cart-badge');
+      const wishBadge = document.getElementById('wishlist-badge');
+      const authBtn = document.getElementById('auth-nav-btn');
+
+      const totalQty = state.cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      if (cartBadge) {
+        cartBadge.textContent = totalQty;
+      }
+
+      if (wishBadge) {
+        const wishCount = state.wishlist.length;
+        wishBadge.textContent = wishCount;
+        wishBadge.classList.toggle('hidden', wishCount === 0);
+      }
+
+      if (authBtn) {
+        const label = authBtn.querySelector('span');
+        if (label) {
+          label.textContent = state.activeCustomer ? state.activeCustomer.name.split(' ')[0] : 'Account';
+        }
+      }
+    }
+
+    function addToCart(productId, qty = 1) {
+      const product = getActiveProducts().find((p) => p.id === productId);
+      if (!product) return;
+      const existing = state.cart.find((item) => item.id === productId);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.cart.push({ id: product.id, title: product.title, price: product.price, qty });
+      }
+      persistSyncState('CART_UPDATED');
+      updateBadges();
+      showToast(`Added "${product.title}" to cart`);
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = state.cart.findIndex((item) => item.id === productId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      persistSyncState('CART_UPDATED');
+      updateBadges();
+      openCartModal();
+    }
+
+    function toggleWishlist(productId) {
+      const idx = state.wishlist.indexOf(productId);
+      if (idx >= 0) {
+        state.wishlist.splice(idx, 1);
+        showToast('Removed from wishlist');
+      } else {
+        state.wishlist.push(productId);
+        showToast('Saved to wishlist');
+      }
+      persistSyncState('WISHLIST_UPDATED');
+      updateBadges();
+      if (state.selectedProductId) {
+        renderProductDetailPage();
+      } else if (isBookViewActive()) {
+        renderBookHub();
+      } else {
+        renderProducts();
+      }
+    }
+
+    function toggleWishlistFilter() {
+      state.selectedProductId = null;
+      state.wishlistOnly = !state.wishlistOnly;
+      syncPageView();
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val || '';
+      if (state.selectedProductId) {
+        state.selectedProductId = null;
+      }
+      syncPageView();
+    }
+
+
+    function toggleBookSidebarFilter() {
+      const sb = document.getElementById('book-desktop-sidebar');
+      if (sb) sb.classList.toggle('hidden');
+    }
+    function cycleBookSort() {
+      const order = ['default', 'price-asc', 'price-desc'];
+      const idx = (order.indexOf(bookState.sort) + 1) % order.length;
+      bookState.sort = order[idx];
+      const chip = document.getElementById('book-sort-chip');
+      if (chip) chip.textContent = bookState.sort === 'price-asc' ? 'Low→High' : bookState.sort === 'price-desc' ? 'High→Low' : 'Sort';
+      renderBookHub();
+    }
+    function applyBookSort(val) {
+      bookState.sort = val || 'default';
+      renderBookHub();
+    }
+    function setBookQuickTag(tag) {
+      bookState.quickTag = bookState.quickTag === tag ? '' : tag;
+      renderBookHub();
+    }
+    function updateBookPriceLabel(val) {
+      bookState.maxPrice = Number(val || 2000);
+      const lbl = document.getElementById('book-price-label');
+      if (lbl) lbl.textContent = formatBDT(bookState.maxPrice);
+    }
+    function selectBookSubCategory(name) {
+      bookState.subCategory = name || 'All';
+      renderBookHub();
+    }
+    function resetBookHubFilters() {
+      bookState.subCategory = 'All';
+      bookState.quickTag = '';
+      bookState.sort = 'default';
+      bookState.maxPrice = 2000;
+      const lbl = document.getElementById('book-price-label');
+      if (lbl) lbl.textContent = formatBDT(2000);
+      const slider = document.getElementById('book-max-price');
+      if (slider) slider.value = 2000;
+      const chk = document.getElementById('book-in-stock-only');
+      if (chk) chk.checked = false;
+      renderBookHub();
+    }
+    function openAuthorsModal() {
+      const authors = [...new Set(getActiveProducts().filter(p => p.author).map(p => p.author))];
+      openModal(`
+        <div class="space-y-3 text-xs">
+          <h3 class="text-base font-extrabold text-slate-900">Shop by Author</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${authors.map(a => `<button type="button" onclick="state.searchQuery='${escapeHtml(a)}'; state.activeCategory='All'; closeModal(); syncPageView();" class="p-2.5 rounded-xl border border-slate-200 hover:border-[#c8102e] text-left font-bold text-slate-800">${escapeHtml(a)}</button>`).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function handleSortChange(val) {
+      state.sortBy = val || 'default';
+      renderProducts();
+    }
+
+    
+    function renderLiveCampaignBanner() {
+      const el = document.getElementById('live-campaign-banner');
+      if (!el) return;
+      if (!SYNCED_CAMPAIGNS.length && !SYNCED_VOUCHERS.length) {
+        el.classList.add('hidden');
+        return;
+      }
+      const camp = SYNCED_CAMPAIGNS[0];
+      const vouch = SYNCED_VOUCHERS[0];
+      const parts = [];
+      if (camp) parts.push(`🔥 Live Campaign: ${escapeHtml(camp.name || camp.nameBn)}`);
+      if (vouch) parts.push(`Use Voucher: <span class="px-2 py-0.5 rounded bg-white text-[#c8102e] font-extrabold">${escapeHtml(vouch.code)}</span> (${escapeHtml(vouch.discount || '')})`);
+      el.innerHTML = parts.join(' &nbsp;•&nbsp; ');
+      el.classList.remove('hidden');
+    }
+
+    function handleNewsletterSubscribe(e) {
+      e.preventDefault();
+      const inp = e.target.querySelector('input[type="email"]');
+      const email = (inp?.value || '').trim().toLowerCase();
+      if (!email) return;
+      if (!STORE_SUBSCRIBERS.includes(email)) {
+        STORE_SUBSCRIBERS.unshift(email);
+        storeApiRequest('/subscribers', 'POST', { email });
+        persistSyncState('NEWSLETTER_SUBSCRIBED');
+      }
+      e.target.reset();
+      showToast('Subscribed & synced to Admin Panel!');
+    }
+
+    function openLinkedAdmin() { try { window.open("ecommerce_admin_panel.html", "_blank"); } catch (e) {} showToast("Open ecommerce_admin_panel.html in the same browser to sync live!"); }
+    function toggleSupportChat() {
+      const box = document.getElementById('support-chat-box');
+      if (box) {
+        box.classList.toggle('hidden');
+        renderSupportChatMessages();
+      }
+    }
+
+    function renderSupportChatMessages() {
+      const container = document.getElementById('support-chat-messages');
+      if (!container) return;
+      if (!STORE_MESSAGES.length) {
+        container.innerHTML = `<div class="text-slate-400 text-center py-3">Send a message — it goes live to Admin Panel!</div>`;
+        return;
+      }
+      container.innerHTML = STORE_MESSAGES.slice(0, 8).map(m => `
+        <div class="space-y-1">
+          <div class="bg-white border border-slate-200 rounded-xl p-2">
+            <div class="font-bold text-slate-900">${escapeHtml(m.buyer || 'You')}</div>
+            <div class="text-slate-600">${escapeHtml(m.msg || '')}</div>
+          </div>
+          ${m.replyText ? `<div class="bg-rose-50 border border-rose-200 rounded-xl p-2 ml-4"><div class="font-bold text-[#c8102e]">Admin Reply</div><div class="text-slate-800">${escapeHtml(m.replyText)}</div></div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function submitBuyerSupportMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById('support-chat-input');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+      const buyerName = state.activeCustomer ? state.activeCustomer.name : 'Akira Visitor';
+      const newSupportMsg = {
+        id: 'MSG-' + Date.now(),
+        buyer: buyerName,
+        buyerBn: buyerName,
+        msg: txt,
+        msgBn: txt,
+        replyText: '',
+        replied: false
+      };
+      STORE_MESSAGES.unshift(newSupportMsg);
+      storeApiRequest('/messages', 'POST', newSupportMsg);
+      if (inp) inp.value = '';
+      renderSupportChatMessages();
+      persistSyncState('BUYER_MESSAGE');
+      showToast('Message sent to Admin Support!');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       loadSyncState();
       initSyncChannel();
       renderHero();
+      renderLiveCampaignBanner();
       syncPageView();
       updateBadges();
       setInterval(() => {
