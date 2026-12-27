@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — Akira Bangladesh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: clip;
+    }
+    .akira-logo-frame {
+      box-shadow: 0 4px 14px -2px rgba(200, 16, 46, 0.25), 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+    .soft-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes akiraWaveFloat {
+      0%, 100% { transform: perspective(700px) translate3d(0, 0px, 0) rotateX(0deg) rotateY(0deg); }
+      50% { transform: perspective(700px) translate3d(0, -2px, 5px) rotateX(2deg) rotateY(-1.5deg); }
+    }
+    button.wave-btn, a.wave-btn {
+      position: relative;
+      animation: akiraWaveFloat 5s ease-in-out infinite;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    button.wave-btn:hover, a.wave-btn:hover {
+      animation-play-state: paused;
+      transform: perspective(700px) translate3d(0, -3px, 10px) scale(1.02);
+    }
+    #akira-pointer-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      --mx: 50vw;
+      --my: 24vh;
+      background: radial-gradient(400px circle at var(--mx) var(--my), rgba(200, 16, 46, 0.09), transparent 72%);
+      mix-blend-mode: multiply;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <div id="akira-pointer-aura" aria-hidden="true"></div>
+
+  <!-- Top Utility Bar -->
+  <div class="bg-gradient-to-r from-[#070a10] via-[#1c0910] to-[#070a10] text-slate-100 text-[11px] sm:text-xs py-2 px-4 text-center">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+      <span>Akira Member Portal • Manage Orders, Addresses &amp; Rewards</span>
+      <span class="text-rose-300 font-bold">Support: 01870108221</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-2xs">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <a href="akira-storefront.html" class="flex items-center gap-2 shrink-0">
+        <div class="w-9 h-9 rounded-xl overflow-hidden bg-white border border-rose-100 akira-logo-frame flex items-center justify-center">
+          <img src="https://raw.githubusercontent.com/nh638720-cmd/akira/main/akira1.png" alt="Akira Logo" class="w-full h-full object-cover" />
+        </div>
+        <div>
+          <div class="text-base font-extrabold tracking-tight text-slate-950 leading-none">
+            Aki<span class="text-[#c8102e]">ra</span>
+          </div>
+          <div class="text-[9px] font-bold tracking-widest uppercase text-slate-400">ACCOUNT</div>
+        </div>
+      </a>
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <button type="button" onclick="openAccountHub()" class="px-3 py-1.5 rounded-full bg-rose-50 text-[#c8102e]">Account</button>
+        <button type="button" onclick="openProfileView()" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-800 hover:bg-rose-50 hover:text-[#c8102e]">Profile</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4 pb-24 space-y-4">
+    <!-- VIEW 1: Account Hub + Recommended Products at Bottom -->
+    <div id="view-account-hub" class="space-y-3.5">
+      <section class="soft-card p-3.5 flex items-center justify-between gap-3">
+        <button type="button" onclick="openProfileView()" class="flex items-center gap-3 text-left group">
+          <div id="hub-avatar" class="w-12 h-12 rounded-full bg-slate-200 text-slate-700 font-extrabold text-base flex items-center justify-center ring-2 ring-transparent group-hover:ring-[#c8102e] transition shrink-0">
+            NH
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="hub-user-name" class="text-base font-extrabold text-slate-950">Noor Hasan</span>
+              <span class="text-xs text-slate-500">⌄</span>
+            </div>
+            <div class="text-[11px] text-slate-500 flex items-center gap-1">
+              <span>📍 Deliver to</span>
+              <span id="hub-deliver-to" class="underline font-semibold text-slate-700">4750, BD</span>
+            </div>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2.5 text-slate-800">
+          <a href="akira-storefront.html" title="Support" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-base">🎧</a>
+          <button type="button" onclick="showToast('QR Scan ready')" title="Scan" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-base">⛶</button>
+          <button type="button" onclick="openProfileView()" title="Settings" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-base">⚙</button>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-3 gap-2.5">
+        <button type="button" onclick="openSubSheet('wishlist')" class="soft-card p-3 flex items-center justify-between text-left hover:border-rose-200 border border-transparent">
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">Favorite</div>
+            <div id="hub-fav-count" class="text-[10px] text-slate-500">0 items</div>
+          </div>
+          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-sm">♡</span>
+        </button>
+        <button type="button" onclick="openSubSheet('orders')" class="soft-card p-3 flex items-center justify-between text-left hover:border-rose-200 border border-transparent">
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">History</div>
+            <div id="hub-order-count" class="text-[10px] text-slate-500">0 orders</div>
+          </div>
+          <span class="w-8 h-8 rounded-lg bg-rose-50 text-[#c8102e] flex items-center justify-center text-xs font-extrabold">🕒</span>
+        </button>
+        <button type="button" onclick="showToast('Akira Welcome Voucher: AKIRA100')" class="soft-card p-3 flex items-center justify-between text-left hover:border-rose-200 border border-transparent">
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">Coupon</div>
+            <div class="text-[10px] text-[#c8102e] font-bold">৳100 OFF</div>
+          </div>
+          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-sm">🎟</span>
+        </button>
+      </section>
+
+      <button type="button" onclick="openSubSheet('wallets')" class="w-full soft-card px-4 py-3 flex items-center justify-between text-xs hover:bg-rose-50/40 transition">
+        <div class="flex items-center gap-2.5">
+          <span class="text-base text-[#c8102e]">💳</span>
+          <span class="font-semibold text-slate-800">Add a new card or bKash/Nagad for easier payment</span>
+        </div>
+        <span class="text-slate-600 font-bold">→</span>
+      </button>
+
+      <section class="soft-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-950">My orders</h2>
+          <button type="button" onclick="openSubSheet('orders')" class="text-xs font-semibold text-slate-600 hover:text-[#c8102e]">View all &gt;</button>
+        </div>
+        <div id="hub-latest-order" class="rounded-xl bg-slate-50 border border-slate-100 p-3 flex items-center gap-3 text-xs">
+          <div class="w-12 h-12 rounded-lg bg-rose-50 text-[#c8102e] font-extrabold flex items-center justify-center shrink-0">BD</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-slate-900 truncate">Order confirmed</div>
+            <div class="text-slate-500">Fast delivery across Bangladesh</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="soft-card p-4 space-y-3">
+        <h2 class="text-sm font-extrabold text-slate-950">Payment &amp; financing</h2>
+        <div class="grid grid-cols-4 gap-2 text-center text-[11px]">
+          <button type="button" onclick="showToast('Voucher Code: AKIRA100')" class="p-2 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5">
+            <span class="text-lg text-slate-700">🎫</span>
+            <span class="text-slate-700 font-medium leading-tight">Coupons &amp; credit</span>
+          </button>
+          <button type="button" onclick="openSubSheet('orders')" class="p-2 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5">
+            <span class="text-lg text-slate-700">🧾</span>
+            <span class="text-slate-700 font-medium leading-tight">Invoices &amp; receipts</span>
+          </button>
+          <button type="button" onclick="openSubSheet('wallets')" class="p-2 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5">
+            <span class="text-lg text-slate-700">💳</span>
+            <span class="text-slate-700 font-medium leading-tight">Cards &amp; accounts</span>
+          </button>
+          <button type="button" onclick="copyPaymentNumber()" class="p-2 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5">
+            <span class="text-lg text-slate-700">🏦</span>
+            <span class="text-slate-700 font-medium leading-tight">bKash / Nagad</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="soft-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-950">More features</h2>
+          <button type="button" onclick="openSubSheet('addresses')" class="text-xs font-semibold text-slate-600 hover:text-[#c8102e]">All features &gt;</button>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5 text-center text-[10px]">
+          <button type="button" onclick="openSubSheet('addresses')" class="p-2 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1">
+            <span class="text-base">📍</span>
+            <span class="text-slate-700 font-medium leading-tight">Shipping addresses</span>
+          </button>
+          <button type="button" onclick="openProfileView()" class="p-2 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1">
+            <span class="text-base">📄</span>
+            <span class="text-slate-700 font-medium leading-tight">Profile info</span>
+          </button>
+          <a href="akira-storefront.html" class="p-2 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1">
+            <span class="text-base">💬</span>
+            <span class="text-slate-700 font-medium leading-tight">Inquiries</span>
+          </a>
+          <button type="button" onclick="openSubSheet('prefs')" class="p-2 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1">
+            <span class="text-base">✨</span>
+            <span class="text-slate-700 font-medium leading-tight">Preferences</span>
+          </button>
+          <a href="products.html" class="p-2 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1">
+            <span class="text-base">🎯</span>
+            <span class="text-slate-700 font-medium leading-tight">Custom order</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-2 gap-2.5">
+        <a href="products.html" class="rounded-2xl bg-rose-50/90 border border-rose-100 p-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">FREE shipping</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Shop now &gt;</div>
+          </div>
+          <span class="text-2xl">🚚</span>
+        </a>
+        <a href="akira-storefront.html" class="rounded-2xl bg-amber-50/90 border border-amber-100 p-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">Repeat buyers' picks</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Explore now &gt;</div>
+          </div>
+          <span class="text-2xl">⭐</span>
+        </a>
+      </section>
+
+      <section class="soft-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-950">Recommended &amp; Favorite Products</h2>
+            <p class="text-[11px] text-slate-500">Curated picks customers love on Akira</p>
+          </div>
+          <a href="products.html" class="text-xs font-bold text-[#c8102e] hover:underline">See all →</a>
+        </div>
+        <div id="account-recommended-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: Full Profile Settings View -->
+    <div id="view-profile-detail" class="hidden space-y-3.5">
+      <div class="soft-card p-3.5 flex items-center justify-between">
+        <button type="button" onclick="openAccountHub()" class="inline-flex items-center gap-2 text-sm font-extrabold text-slate-900 hover:text-[#c8102e]">
+          <span class="text-lg">‹</span>
+          <span>Profile</span>
+        </button>
+        <span id="auth-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">Member</span>
+      </div>
+
+      <section class="soft-card p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="relative w-16 h-16 rounded-full bg-rose-100 text-[#c8102e] font-extrabold text-2xl flex items-center justify-center overflow-hidden border border-rose-200">
+            <span id="prof-avatar-letter">N</span>
+            <span class="absolute bottom-0 inset-x-0 bg-slate-800/75 text-white text-[9px] font-bold text-center py-0.5">✎</span>
+          </div>
+          <div>
+            <div id="prof-display-name" class="text-lg font-extrabold text-slate-950">Noor Hasan</div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-600 mt-0.5">
+              <span>🇧🇩</span>
+              <span class="font-bold">BD</span>
+              <span class="text-slate-400">ⓘ</span>
+            </div>
+          </div>
+        </div>
+        <span class="text-xl text-slate-700">▦</span>
+      </section>
+
+      <section class="soft-card divide-y divide-slate-100 overflow-hidden text-xs">
+        <button type="button" onclick="focusProfileField('prof-name')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50">
+          <span class="font-semibold text-slate-800">Full name</span>
+          <span class="text-slate-500 flex items-center gap-1.5"><span id="row-name">Noor Hasan</span> <span>&gt;</span></span>
+        </button>
+        <button type="button" onclick="focusProfileField('prof-email')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50">
+          <span class="font-semibold text-slate-800">Email</span>
+          <span class="text-slate-500 flex items-center gap-1.5"><span id="row-email">Add email</span> <span>&gt;</span></span>
+        </button>
+        <button type="button" onclick="focusProfileField('prof-phone')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50">
+          <span class="font-semibold text-slate-800">Phone number</span>
+          <span class="text-slate-500 flex items-center gap-1.5"><span id="row-phone">Incomplete</span> <span>&gt;</span></span>
+        </button>
+        <button type="button" onclick="showToast('Password / PIN update saved locally')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50">
+          <span class="font-semibold text-slate-800">Change password</span>
+          <span class="text-slate-500">&gt;</span>
+        </button>
+        <button type="button" onclick="showToast('Passkey enabled for quick login')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50">
+          <span class="font-semibold text-slate-800 flex items-center gap-2">Passkeys <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">New</span></span>
+          <span class="text-slate-500">&gt;</span>
+        </button>
+      </section>
+
+      <section class="soft-card p-4 flex items-start justify-between gap-3 text-xs">
+        <div class="flex items-start gap-3">
+          <span class="text-lg">🔑</span>
+          <div>
+            <div class="font-extrabold text-slate-900">Create a passkey</div>
+            <div class="text-slate-500 mt-0.5">Sign in faster with your face, fingerprint, or device PIN.</div>
+          </div>
+        </div>
+        <button type="button" onclick="showToast('Passkey dismissed')" class="text-slate-400 font-bold">✕</button>
+      </section>
+
+      <section class="soft-card p-4 space-y-3 text-xs">
+        <div>
+          <div class="font-extrabold text-slate-950 text-sm">Connected accounts</div>
+          <div class="text-slate-500 mt-0.5">For faster sign-in, connect your Akira account</div>
+        </div>
+        <div class="divide-y divide-slate-100">
+          <button type="button" onclick="toggleConnect('google')" class="w-full py-3 flex items-center justify-between">
+            <span class="flex items-center gap-2.5 font-bold text-slate-800"><span class="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-extrabold">G</span> Google</span>
+            <span id="conn-google" class="text-slate-500 font-semibold">Connected</span>
+          </button>
+          <button type="button" onclick="toggleConnect('facebook')" class="w-full py-3 flex items-center justify-between">
+            <span class="flex items-center gap-2.5 font-bold text-slate-800"><span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-extrabold">f</span> Facebook</span>
+            <span id="conn-facebook" class="text-slate-500 font-semibold">Connect &gt;</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="soft-card p-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-slate-950 text-sm">Shopping preferences</span>
+          <span class="text-slate-400">Customize &gt;</span>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3.5 flex items-center gap-3">
+          <span class="text-2xl">🧡</span>
+          <div>
+            <div class="font-extrabold text-slate-900">Get personalized product suggestions</div>
+            <div class="text-slate-500 mt-0.5">Choose your favorite categories for better recommendations.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="soft-card p-4 space-y-3 text-xs">
+        <div class="font-extrabold text-slate-950 text-sm">Delivery &amp; buyer information</div>
+        <div class="rounded-xl bg-slate-50 p-3 space-y-2 text-slate-700 font-medium">
+          <div>👤 Individual / Online Buyer</div>
+          <div>📍 Bangladesh (64 Districts)</div>
+        </div>
+        <form onsubmit="saveProfile(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <input id="prof-name" required placeholder="Full Name" class="px-3 py-2 rounded-xl border border-slate-300" />
+          <input id="prof-phone" required placeholder="Phone Number (01XXXXXXXXX)" class="px-3 py-2 rounded-xl border border-slate-300" />
+          <input id="prof-email" type="email" placeholder="Email Address" class="px-3 py-2 rounded-xl border border-slate-300" />
+          <select id="prof-zone" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+            <option value="inside_dhaka">Inside Dhaka (৳70)</option>
+            <option value="outside_dhaka">Outside Dhaka (৳120)</option>
+          </select>
+          <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-[#c8102e] hover:bg-[#a80c25] text-white font-extrabold">
+            Save Profile Changes
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <section id="sub-sheet" class="hidden soft-card p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h2 id="sub-sheet-title" class="text-sm font-extrabold text-slate-950">Details</h2>
+        <button type="button" onclick="closeSubSheet()" class="text-xs font-bold text-[#c8102e]">Close ✕</button>
+      </div>
+      <div id="sub-sheet-body" class="space-y-3 text-xs"></div>
+    </section>
+  </main>
+
+  <nav class="fixed bottom-3 inset-x-3 z-40 max-w-xl mx-auto rounded-full bg-white/95 backdrop-blur border border-slate-200 shadow-xl px-3 py-1.5 flex items-center justify-around text-[10px] font-bold">
+    <a href="akira-storefront.html" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-[#c8102e] py-1 px-2">
+      <span class="text-base">🏠</span>
+      <span>Home</span>
+    </a>
+    <a href="products.html" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-[#c8102e] py-1 px-2">
+      <span class="text-base">⊞</span>
+      <span>Categories</span>
+    </a>
+    <a href="akira-storefront.html" class="relative flex flex-col items-center gap-0.5 text-slate-600 hover:text-[#c8102e] py-1 px-2">
+      <span class="text-base">💬</span>
+      <span>Support</span>
+    </a>
+    <a href="akira-storefront.html" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-[#c8102e] py-1 px-2">
+      <span class="text-base">🛒</span>
+      <span>Cart</span>
+    </a>
+    <button type="button" onclick="openAccountHub()" class="flex flex-col items-center gap-0.5 text-[#c8102e] font-extrabold py-1 px-3 rounded-full bg-rose-50">
+      <span class="text-base">👤</span>
+      <span>My Akira</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="hidden fixed bottom-20 right-4 z-50 rounded-xl bg-slate-950 text-white text-xs font-bold px-4 py-2.5 shadow-lg"></div>
+
+  <script>
+    const SYNC_STORAGE_KEY = 'olshop_store_sync_v1';
+    const ACCOUNT_META_KEY = 'akira_account_meta_v1';
+    const RECOMMENDED_PRODUCTS = [
+      { id: 'P-101', title: 'আধুনিক বাংলা রচনাবলি', category: 'বই', price: 650 },
+      { id: 'P-102', title: '20,000mAh Power Bank', category: 'Power Bank', price: 2150 },
+      { id: 'P-103', title: 'সিরাতে রাসুল ﷺ', category: 'সিরাতে রাসুল ﷺ', price: 980 },
+      { id: 'P-104', title: 'Smart AMOLED Watch', category: 'Wearable Technologies', price: 3490 },
+      { id: 'P-106', title: 'Wireless ANC Headphones', category: 'Sound and Audio System', price: 2890 },
+      { id: 'P-107', title: 'Premium Cotton T-Shirt', category: 'T-shirt', price: 590 }
+    ];
+    let syncData = { orders: [], wishlist: [], activeCustomer: null, customers: [] };
+    let meta = { email: '', zone: 'inside_dhaka', googleConnected: true, facebookConnected: false, addresses: [{ id: 'ADDR-1', label: 'Home', district: 'Dhaka', line: 'Dhanmondi 27, Dhaka-1209' }], wallets: { bkash: '', nagad: '', rocket: '' }, prefs: { sms: true, deals: true } };
+    function formatBDT(n) { return '৳' + Number(n || 0).toLocaleString('en-IN'); }
+    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 2400); }
+    function loadAll() { try { const r = localStorage.getItem(SYNC_STORAGE_KEY); if (r) syncData = { ...syncData, ...JSON.parse(r) }; } catch (e) {} try { const m = localStorage.getItem(ACCOUNT_META_KEY); if (m) meta = { ...meta, ...JSON.parse(m) }; } catch (e) {} }
+    function saveAll() { try { const ex = JSON.parse(localStorage.getItem(SYNC_STORAGE_KEY) || '{}'); localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify({ ...ex, ...syncData })); } catch (e) {} try { localStorage.setItem(ACCOUNT_META_KEY, JSON.stringify(meta)); } catch (e) {} }
+    function openAccountHub() { document.getElementById('view-profile-detail').classList.add('hidden'); document.getElementById('view-account-hub').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function openProfileView() { document.getElementById('view-account-hub').classList.add('hidden'); document.getElementById('view-profile-detail').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function focusProfileField(id) { openProfileView(); setTimeout(() => document.getElementById(id)?.focus(), 120); }
+    function toggleConnect(p) { if (p === 'google') meta.googleConnected = !meta.googleConnected; if (p === 'facebook') meta.facebookConnected = !meta.facebookConnected; saveAll(); renderAccount(); showToast('Connection updated'); }
+    function saveProfile(e) { e.preventDefault(); const name = document.getElementById('prof-name').value.trim(); const phone = document.getElementById('prof-phone').value.trim(); meta.email = document.getElementById('prof-email').value.trim(); meta.zone = document.getElementById('prof-zone').value; syncData.activeCustomer = { id: syncData.activeCustomer?.id || ('CUST-' + Date.now()), name, phone }; saveAll(); renderAccount(); showToast('Profile saved!'); }
+    function openSubSheet(tab) {
+      const sheet = document.getElementById('sub-sheet'); const title = document.getElementById('sub-sheet-title'); const body = document.getElementById('sub-sheet-body'); sheet.classList.remove('hidden');
+      if (tab === 'orders') { title.textContent = 'My Orders & History'; const orders = syncData.orders || []; body.innerHTML = orders.length ? orders.map(o => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between"><div><div class="font-extrabold text-slate-900">${escapeHtml(o.id)}</div><div class="text-slate-500">${escapeHtml(o.address || '')}</div></div><span class="px-2.5 py-1 rounded-full bg-rose-50 text-[#c8102e] font-bold">${escapeHtml(o.status || 'Processing')} • ${formatBDT(o.total)}</span></div>`).join('') : '<div class="text-slate-500">No orders yet.</div>'; }
+      else if (tab === 'wishlist') { title.textContent = 'Favorite / Saved Items'; const wish = syncData.wishlist || []; body.innerHTML = wish.length ? wish.map(id => { const item = RECOMMENDED_PRODUCTS.find(p => p.id === id) || { title: id, price: 0 }; return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between"><span class="font-bold text-slate-900">${escapeHtml(item.title)}</span><a href="products.html" class="text-[#c8102e] font-bold">View →</a></div>`; }).join('') : '<div class="text-slate-500">No favorite items saved yet.</div>'; }
+      else if (tab === 'addresses') { title.textContent = 'Shipping Addresses'; body.innerHTML = (meta.addresses || []).map(a => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="font-bold text-slate-900">${escapeHtml(a.label)} • ${escapeHtml(a.district)}</div><div class="text-slate-600">${escapeHtml(a.line)}</div></div>`).join(''); }
+      else if (tab === 'wallets') { title.textContent = 'Cards & Bangladesh Wallets'; body.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 font-bold text-[#c8102e]">bKash / Nagad / Rocket: 01870108221</div>`; }
+      else { title.textContent = 'Preferences'; body.innerHTML = `<div class="text-slate-600">SMS order updates &amp; deal alerts are active.</div>`; }
+      sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function closeSubSheet() { document.getElementById('sub-sheet').classList.add('hidden'); }
+    function copyPaymentNumber() { navigator.clipboard?.writeText('01870108221').catch(() => {}); showToast('Copied 01870108221'); }
+    function renderRecommendedProducts() {
+      const grid = document.getElementById('account-recommended-grid'); const wish = syncData.wishlist || [];
+      grid.innerHTML = RECOMMENDED_PRODUCTS.map(p => {
+        const isFav = wish.includes(p.id);
+        return `<div class="rounded-xl border border-slate-200 p-2.5 bg-white flex flex-col justify-between gap-2 text-xs"><div><div class="flex items-center justify-between mb-1.5"><span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-[#c8102e]">${escapeHtml(p.category)}</span><button type="button" onclick="toggleWish('${escapeHtml(p.id)}')" class="text-sm ${isFav ? 'text-[#c8102e]' : 'text-slate-400'}">${isFav ? '♥' : '♡'}</button></div><div class="font-bold text-slate-900 line-clamp-2">${escapeHtml(p.title)}</div></div><div class="flex items-center justify-between pt-1.5 border-t border-slate-100"><span class="font-extrabold text-[#c8102e]">${formatBDT(p.price)}</span><a href="products.html" class="text-[11px] font-bold text-slate-700 hover:text-[#c8102e]">Buy →</a></div></div>`;
+      }).join('');
+    }
+    function toggleWish(id) { const list = syncData.wishlist || []; const i = list.indexOf(id); if (i >= 0) list.splice(i, 1); else list.push(id); syncData.wishlist = list; saveAll(); renderAccount(); showToast('Updated favorites'); }
+    function renderAccount() {
+      const cust = syncData.activeCustomer; const name = cust?.name || 'Noor Hasan'; const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'NH';
+      const orders = syncData.orders || []; const wish = syncData.wishlist || [];
+      document.getElementById('hub-avatar').textContent = initials; document.getElementById('hub-user-name').textContent = name;
+      document.getElementById('hub-deliver-to').textContent = meta.zone === 'outside_dhaka' ? 'BD-64' : '4750, BD';
+      document.getElementById('hub-fav-count').textContent = `${wish.length} items`; document.getElementById('hub-order-count').textContent = `${orders.length} orders`;
+      if (orders[0]) document.getElementById('hub-latest-order').innerHTML = `<div class="w-12 h-12 rounded-lg bg-rose-50 text-[#c8102e] font-extrabold flex items-center justify-center shrink-0">BD</div><div class="flex-1 min-w-0"><div class="font-bold text-slate-900 truncate">${escapeHtml(orders[0].status || 'Order confirmed')} • ${escapeHtml(orders[0].id)}</div><div class="text-slate-500 truncate">${escapeHtml(orders[0].address || 'Bangladesh')} • ${formatBDT(orders[0].total)}</div></div>`;
+      document.getElementById('prof-avatar-letter').textContent = initials[0] || 'N'; document.getElementById('prof-display-name').textContent = name;
+      document.getElementById('row-name').textContent = name; document.getElementById('row-email').textContent = meta.email || 'Add email'; document.getElementById('row-phone').textContent = cust?.phone || 'Incomplete';
+      document.getElementById('conn-google').textContent = meta.googleConnected ? 'Connected' : 'Connect >'; document.getElementById('conn-facebook').textContent = meta.facebookConnected ? 'Connected' : 'Connect >';
+      document.getElementById('prof-name').value = cust?.name || 'Noor Hasan'; document.getElementById('prof-phone').value = cust?.phone || ''; document.getElementById('prof-email').value = meta.email || ''; document.getElementById('prof-zone').value = meta.zone || 'inside_dhaka';
+      renderRecommendedProducts();
+    }
+    document.addEventListener('mousemove', (e) => { const aura = document.getElementById('akira-pointer-aura'); if (aura) { aura.style.setProperty('--mx', e.clientX + 'px'); aura.style.setProperty('--my', e.clientY + 'px'); } }, { passive: true });
+    document.addEventListener('DOMContentLoaded', () => { loadAll(); renderAccount(); });
+  </script>
+</body>
+</html>
