@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products — Akira Bangladesh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #ffffff; color: #1e293b; overflow-x: clip; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .akira-logo-frame { box-shadow: 0 4px 14px -2px rgba(200, 16, 46, 0.25), 0 1px 3px rgba(15, 23, 42, 0.12); }
+    .tab-active { background-color: #ffffff; color: #c8102e; border-color: #e2e8f0; border-bottom-color: #ffffff; font-weight: 700; }
+    @keyframes akiraWaveFloat {
+      0%, 100% { transform: perspective(700px) translate3d(0, 0px, 0) rotateX(0deg) rotateY(0deg); }
+      50% { transform: perspective(700px) translate3d(0, -2px, 5px) rotateX(3deg) rotateY(-1.5deg); }
+    }
+    button, a[href$=".html"] { position: relative; animation: akiraWaveFloat 4.8s ease-in-out infinite; transition: transform 0.2s ease; }
+    button:hover, a[href$=".html"]:hover { animation-play-state: paused; transform: perspective(700px) translate3d(0, -3px, 10px) scale(1.02); }
+    #akira-pointer-aura { position: fixed; inset: 0; pointer-events: none; z-index: 35; --mx: 50vw; --my: 24vh; background: radial-gradient(400px circle at var(--mx) var(--my), rgba(200, 16, 46, 0.1), transparent 72%); mix-blend-mode: multiply; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-slate-800">
+  <div id="akira-pointer-aura" aria-hidden="true"></div>
+  <div class="border-b border-slate-200 bg-slate-50/70 text-[11px] text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <a href="akira-storefront.html" class="hover:text-[#c8102e]">Home</a>
+        <a href="Account.html" class="hover:text-[#c8102e]">My Account</a>
+        <button type="button" onclick="setActiveTab('reviews')" class="hover:text-[#c8102e]">Customer Reviews</button>
+      </div>
+      <div>Call Us: <span class="text-[#c8102e] font-semibold">01870108221</span></div>
+    </div>
+  </div>
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <a href="akira-storefront.html" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-10 h-10 rounded-xl overflow-hidden bg-white border border-rose-100 akira-logo-frame flex items-center justify-center">
+          <img src="https://raw.githubusercontent.com/nh638720-cmd/akira/main/akira1.png" alt="Akira Logo" class="w-full h-full object-cover" />
+        </div>
+        <div>
+          <div class="text-xl font-extrabold tracking-tight text-slate-950 leading-none">Aki<span class="text-[#c8102e]">ra</span></div>
+          <div class="text-[9px] font-bold tracking-widest uppercase text-slate-400 mt-0.5">BANGLADESH STORE</div>
+        </div>
+      </a>
+      <div class="flex-1 min-w-[240px] max-w-2xl">
+        <div class="flex items-center rounded-md border border-slate-300 bg-white overflow-hidden">
+          <select id="header-cat-select" onchange="selectCategory(this.value)" class="hidden sm:block px-3 py-2.5 text-xs bg-slate-50 border-r border-slate-300 text-slate-700 font-medium"></select>
+          <input id="search-input" type="text" oninput="renderCatalogSwitcher()" placeholder="Search what you are looking for..." class="flex-1 px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none" />
+          <button type="button" onclick="toggleCatalogDrawer()" class="px-4 py-2.5 bg-slate-100 hover:bg-[#c8102e] hover:text-white text-slate-700 text-xs font-bold">Search</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="Account.html" class="px-3 py-2 rounded-full border border-slate-200 hover:border-[#c8102e] text-xs font-bold text-slate-700">Account</a>
+        <button type="button" onclick="openCartModal()" class="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-200 hover:border-[#c8102e]">
+          <span class="w-7 h-7 rounded-full bg-[#c8102e] text-white flex items-center justify-center text-xs font-extrabold" id="cart-badge">0</span>
+          <span id="cart-total-header" class="text-xs font-extrabold text-slate-900">৳0</span>
+        </button>
+      </div>
+    </div>
+    <div class="bg-[#c8102e] text-white">
+      <div class="max-w-7xl mx-auto px-4 flex items-center gap-1 text-xs font-bold overflow-x-auto no-scrollbar">
+        <a href="akira-storefront.html" class="px-4 py-3 hover:bg-[#a80c25]">Home</a>
+        <a href="products.html" class="px-4 py-3 bg-[#a80c25]">Shop</a>
+        <a href="Account.html" class="px-4 py-3 hover:bg-[#a80c25]">My Account</a>
+        <button type="button" onclick="setActiveTab('description')" class="px-4 py-3 hover:bg-[#a80c25]">Description</button>
+        <button type="button" onclick="setActiveTab('specs')" class="px-4 py-3 hover:bg-[#a80c25]">Specs</button>
+        <button type="button" onclick="setActiveTab('reviews')" class="px-4 py-3 hover:bg-[#a80c25]">Reviews</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="catalog-switcher-bar" class="hidden border-b border-slate-200 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <div id="switcher-list" class="flex gap-2.5 overflow-x-auto no-scrollbar"></div>
+    </div>
+  </div>
+
+  <main class="flex-1">
+    <section class="max-w-7xl mx-auto px-4 py-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <div class="lg:col-span-4 space-y-3">
+          <div class="relative aspect-square rounded-md border border-slate-200 bg-white flex items-center justify-center p-6">
+            <span id="pd-badge" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#c8102e] text-white text-[10px] font-extrabold">NEW</span>
+            <div id="pd-main-visual" class="w-full h-full flex items-center justify-center"></div>
+          </div>
+          <div id="pd-thumbnails" class="grid grid-cols-4 gap-2.5"></div>
+        </div>
+        <div class="lg:col-span-5 space-y-4">
+          <h1 id="pd-title" class="text-2xl font-bold text-slate-900">Product Title</h1>
+          <div id="pd-subtitle" class="text-xs text-slate-500">Category</div>
+          <p id="pd-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+          <div id="pd-addons" class="space-y-2 pt-2 border-t border-slate-100"></div>
+        </div>
+        <div class="lg:col-span-3">
+          <div class="rounded-md border border-slate-200 bg-slate-50/60 p-4 space-y-3.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-amber-500">★★★★★</span>
+              <span id="pd-review-count" class="text-slate-500">3 Reviews</span>
+            </div>
+            <div id="pd-price" class="text-2xl font-extrabold text-[#c8102e]">৳0</div>
+            <select id="pd-variant-select" class="w-full px-3 py-2 rounded border border-slate-300 bg-white text-xs">
+              <option value="Standard Edition">Standard Edition</option>
+              <option value="Gift Pack (+৳50)">Gift Pack (+৳50)</option>
+            </select>
+            <div class="flex items-center justify-between rounded border border-slate-300 bg-white px-2 py-1.5">
+              <button type="button" onclick="changeQty(-1)" class="px-2 font-bold">−</button>
+              <span id="pd-qty" class="text-xs font-extrabold">1</span>
+              <button type="button" onclick="changeQty(1)" class="px-2 font-bold">+</button>
+            </div>
+            <button type="button" onclick="addMainToCart()" class="w-full py-2.5 rounded bg-[#c8102e] hover:bg-[#a80c25] text-white text-xs font-extrabold uppercase">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-slate-100/80 border-t border-slate-200 py-8">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="flex items-center justify-center gap-1 border-b border-slate-300 mb-7">
+          <button type="button" id="tab-btn-description" onclick="setActiveTab('description')" class="px-5 py-2.5 text-xs rounded-t border border-transparent">Description</button>
+          <button type="button" id="tab-btn-specs" onclick="setActiveTab('specs')" class="px-5 py-2.5 text-xs rounded-t border border-transparent">Technical Specs</button>
+          <button type="button" id="tab-btn-reviews" onclick="setActiveTab('reviews')" class="px-5 py-2.5 text-xs rounded-t border tab-active">Reviews</button>
+        </div>
+        <div id="tab-panel-description" class="hidden max-w-4xl mx-auto bg-white rounded-md border border-slate-200 p-6 text-xs text-slate-600"></div>
+        <div id="tab-panel-specs" class="hidden max-w-4xl mx-auto bg-white rounded-md border border-slate-200 p-6"><table id="specs-table" class="w-full text-xs"></table></div>
+        <div id="tab-panel-reviews" class="max-w-5xl mx-auto space-y-6">
+          <form onsubmit="submitReview(event)" class="bg-white rounded-md border border-slate-200 p-5 space-y-3">
+            <div class="text-xs font-bold text-slate-900">Add a review</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="rev-name-input" required placeholder="Name" class="px-3 py-2 rounded border border-slate-300 text-xs" />
+              <select id="rev-rating-input" class="px-3 py-2 rounded border border-slate-300 text-xs bg-white"><option value="5">★★★★★</option><option value="4">★★★★☆</option></select>
+            </div>
+            <textarea id="rev-text-input" required rows="3" placeholder="Your Review" class="w-full px-3 py-2 rounded border border-slate-300 text-xs"></textarea>
+            <button type="submit" class="px-5 py-2 rounded bg-[#c8102e] text-white text-xs font-bold">Add Review</button>
+          </form>
+          <div id="reviews-list" class="divide-y divide-slate-300/70"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recent-products-section" class="max-w-7xl mx-auto px-4 py-9">
+      <h2 class="text-sm font-bold text-slate-900 mb-5">Recent Products</h2>
+      <div id="recent-products-track" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+    </section>
+  </main>
+
+  <footer class="bg-gradient-to-br from-[#fff5f7] via-[#fffafa] to-[#ffe4e9] border-t-4 border-[#c8102e] py-8 text-xs text-slate-700">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <img src="https://raw.githubusercontent.com/nh638720-cmd/akira/main/akira1.png" alt="Akira" class="w-8 h-8 rounded-lg object-cover border border-rose-200" />
+        <span class="font-extrabold text-slate-950">Akira Bangladesh • 01870108221</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="akira-storefront.html" class="hover:text-[#c8102e]">Home</a>
+        <a href="Account.html" class="hover:text-[#c8102e]">My Account</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md rounded-xl bg-white border border-slate-200 p-5 space-y-4">
+      <button type="button" onclick="closeCartModal()" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-slate-100 font-bold text-xs">✕</button>
+      <h3 class="text-base font-extrabold">Your Cart</h3>
+      <div id="cart-modal-body" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+      <div class="pt-3 border-t flex justify-between font-extrabold"><span>Total:</span><span id="cart-modal-total" class="text-[#c8102e]">৳0</span></div>
+    </div>
+  </div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 rounded-lg bg-slate-900 text-white text-xs font-semibold px-4 py-2.5"></div>
+
+  <script>
+    const SYNC_STORAGE_KEY = 'olshop_store_sync_v1';
+    const DEFAULT_PRODUCTS = [
+      { id: 'P-101', title: 'আধুনিক বাংলা রচনাবলি (হার্ডকভার)', author: 'হুমায়ূন আহমেদ', category: 'বই', price: 650, rating: 4.9, badge: 'NEW', desc: 'অরিজিনাল বাঁধাই ও অফসেট কাগজে মুদ্রিত আধুনিক বাংলা রচনাবলি।' },
+      { id: 'P-102', title: '20,000mAh 22.5W Fast Charge Power Bank', category: 'Power Bank', price: 2150, rating: 4.8, badge: 'HOT', desc: 'ডুয়াল আউটপুট ও ফাস্ট চার্জিং সুবিধাসহ ২০,০০০mAh পাওয়ার ব্যাংক।' },
+      { id: 'P-103', title: 'সিরাতে রাসুল ﷺ (সম্পূর্ণ খণ্ড)', author: 'মাওলানা সাফিউর রহমান', category: 'সিরাতে রাসুল ﷺ', price: 980, rating: 5.0, badge: 'NEW', desc: 'সিরাতে রাসুল ﷺ এর পূর্ণাঙ্গ সংস্করণ।' },
+      { id: 'P-104', title: 'Smart AMOLED Fitness Watch', category: 'Wearable Technologies', price: 3490, rating: 4.7, badge: 'NEW', desc: 'AMOLED ডিসপ্লে ও ফিটনেস ট্র্যাকিংসহ স্মার্টওয়াচ।' },
+      { id: 'P-106', title: 'Wireless ANC Studio Headphones', category: 'Sound and Audio System', price: 2890, rating: 4.7, badge: 'SALE', desc: 'অ্যাক্টিভ নয়েজ ক্যান্সেলেশনসহ ওয়্যারলেস হেডফোন।' }
+    ];
+    let currentProduct = DEFAULT_PRODUCTS[0], qty = 1, cart = [];
+    let reviews = [{ author: 'Ali Hasan', date: 'April 12, 2026', rating: 5, text: 'খুবই ভালো মানের পণ্য ও দ্রুত ডেলিভারি পেয়েছি।' }];
+    function formatBDT(n) { return '৳' + Number(n||0).toLocaleString('en-IN'); }
+    function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(t._t); t._t = setTimeout(()=>t.classList.add('hidden'),2400); }
+    function loadSync() { try { const d = JSON.parse(localStorage.getItem(SYNC_STORAGE_KEY)||'{}'); if (Array.isArray(d.cart)) cart = d.cart; } catch(e){} }
+    function saveCart() { try { const d = JSON.parse(localStorage.getItem(SYNC_STORAGE_KEY)||'{}'); d.cart = cart; localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(d)); } catch(e){} updateCartUI(); }
+    function updateCartUI() { document.getElementById('cart-badge').textContent = cart.reduce((s,i)=>s+(i.qty||1),0); document.getElementById('cart-total-header').textContent = formatBDT(cart.reduce((s,i)=>s+i.price*(i.qty||1),0)); }
+    function renderProductDetail() {
+      const p = currentProduct; qty = 1;
+      document.getElementById('pd-badge').textContent = p.badge || 'NEW';
+      document.getElementById('pd-main-visual').innerHTML = `<div class="w-44 h-44 rounded-2xl bg-rose-50 text-[#c8102e] flex items-center justify-center font-extrabold text-sm p-4 text-center">${escapeHtml(p.title)}</div>`;
+      document.getElementById('pd-title').textContent = p.title;
+      document.getElementById('pd-subtitle').textContent = p.category;
+      document.getElementById('pd-desc').textContent = p.desc || '';
+      document.getElementById('pd-price').textContent = formatBDT(p.price);
+      document.getElementById('pd-qty').textContent = '1';
+      document.getElementById('pd-review-count').textContent = `${reviews.length} Reviews`;
+      document.getElementById('pd-thumbnails').innerHTML = DEFAULT_PRODUCTS.slice(0,4).map(x=>`<button type="button" onclick="selectProduct('${x.id}')" class="aspect-square rounded border p-2 text-[10px] font-bold ${x.id===p.id?'border-[#c8102e] text-[#c8102e]':'border-slate-200'}">${escapeHtml(x.category)}</button>`).join('');
+      document.getElementById('tab-panel-description').textContent = p.desc || '';
+      document.getElementById('specs-table').innerHTML = `<tr><td class="py-1 font-bold">SKU</td><td>${p.id}</td></tr><tr><td class="py-1 font-bold">Category</td><td>${p.category}</td></tr>`;
+      renderReviews();
+      document.getElementById('recent-products-track').innerHTML = DEFAULT_PRODUCTS.map(x=>`<button type="button" onclick="selectProduct('${x.id}')" class="rounded border border-slate-200 hover:border-[#c8102e] p-3 text-left"><div class="text-[10px] text-slate-400">${escapeHtml(x.category)}</div><div class="text-xs font-bold line-clamp-2">${escapeHtml(x.title)}</div><div class="text-xs font-extrabold text-[#c8102e] mt-1">${formatBDT(x.price)}</div></button>`).join('');
+    }
+    function renderReviews() { document.getElementById('reviews-list').innerHTML = reviews.map(r=>`<article class="py-4 text-xs"><div class="font-bold text-slate-900">${escapeHtml(r.author)} <span class="text-amber-500">${'★'.repeat(r.rating)}</span></div><p class="text-slate-600 mt-1">${escapeHtml(r.text)}</p></article>`).join(''); }
+    function submitReview(e) { e.preventDefault(); reviews.unshift({ author: document.getElementById('rev-name-input').value.trim(), rating: Number(document.getElementById('rev-rating-input').value||5), text: document.getElementById('rev-text-input').value.trim() }); e.target.reset(); renderReviews(); showToast('Review added!'); }
+    function selectProduct(id) { currentProduct = DEFAULT_PRODUCTS.find(x=>x.id===id) || DEFAULT_PRODUCTS[0]; renderProductDetail(); }
+    function selectCategory(c) { const f = DEFAULT_PRODUCTS.find(x=>x.category===c); if(f) selectProduct(f.id); }
+    function toggleCatalogDrawer() { const b = document.getElementById('catalog-switcher-bar'); b.classList.toggle('hidden'); renderCatalogSwitcher(); }
+    function renderCatalogSwitcher() { const q = (document.getElementById('search-input').value||'').toLowerCase(); const list = DEFAULT_PRODUCTS.filter(p=>p.title.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)); document.getElementById('switcher-list').innerHTML = list.map(p=>`<button type="button" onclick="selectProduct('${p.id}')" class="shrink-0 w-44 rounded border bg-white p-2.5 text-left text-xs font-bold">${escapeHtml(p.title)}</button>`).join(''); }
+    function changeQty(d) { qty = Math.max(1, qty+d); document.getElementById('pd-qty').textContent = qty; }
+    function addMainToCart() { const e = cart.find(i=>i.id===currentProduct.id); if(e) e.qty+=qty; else cart.push({id:currentProduct.id,title:currentProduct.title,price:currentProduct.price,qty}); saveCart(); showToast('Added to cart'); }
+    function setActiveTab(t) { ['description','specs','reviews'].forEach(k=>{ document.getElementById('tab-panel-'+k).classList.toggle('hidden',k!==t); document.getElementById('tab-btn-'+k).className = k===t?'px-5 py-2.5 text-xs rounded-t border tab-active':'px-5 py-2.5 text-xs rounded-t border border-transparent'; }); }
+    function openCartModal() { document.getElementById('cart-modal-body').innerHTML = cart.map(i=>`<div class="flex justify-between py-1.5 border-b"><span>${escapeHtml(i.title)} × ${i.qty}</span><span class="font-bold text-[#c8102e]">${formatBDT(i.price*i.qty)}</span></div>`).join('')||'Empty'; document.getElementById('cart-modal-total').textContent = formatBDT(cart.reduce((s,i)=>s+i.price*(i.qty||1),0)); document.getElementById('cart-modal').classList.remove('hidden'); }
+    function closeCartModal() { document.getElementById('cart-modal').classList.add('hidden'); }
+    document.addEventListener('mousemove', (e) => { const a = document.getElementById('akira-pointer-aura'); if (a) { a.style.setProperty('--mx', e.clientX+'px'); a.style.setProperty('--my', e.clientY+'px'); } }, { passive: true });
+    document.addEventListener('DOMContentLoaded', () => { loadSync(); document.getElementById('header-cat-select').innerHTML = '<option value="All">All Category</option>' + [...new Set(DEFAULT_PRODUCTS.map(p=>p.category))].map(c=>`<option value="${c}">${c}</option>`).join(''); updateCartUI(); renderProductDetail(); });
+  </script>
+</body>
+</html>
